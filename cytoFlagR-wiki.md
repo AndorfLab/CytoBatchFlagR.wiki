@@ -28,7 +28,7 @@ Example marker panel file
 
 <h4> 4. (optional) sample ID   
 
-<h4> 5. sample group (for example different stimulations or different type of control samples, optional) 
+<h4> 5. (optional) sample group (for example different stimulations or different type of control samples) 
 
 Please ensure that the column containing the file names is called `‘file’`, the columns containing control sample names and batch numbers should be called `'control'` and `'batch'`.
 
