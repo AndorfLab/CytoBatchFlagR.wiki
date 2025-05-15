@@ -1,48 +1,53 @@
 # Getting started
 
-## Required inputs and file formats
 
+# ${\color{#539DDD}{\textnormal{\textbf{Required\thinspace inputs\thinspace and\thinspace file\thinspace formats}}}}$
 
-### Marker panel file with the following columns:  
+<dl>
+<h3> Marker panel file with the following columns:  
 
-####    1. metal/fluorophore names [Column 1: "PnN"] 
+<h4>  <dd>1. metal/fluorophore names [Column 1: "PnN"]
 
-####    2. marker names [Column 2: "PnS"] 
+<h4>  2. marker names [Column 2: "PnS"]
 
-Please ensure that the marker and metal/fluorophore names match ones present in the FCS files. CytoFlagR will not be able to detect them before transformation if they do not match. 
+Please ensure that the marker and metal/fluorophore names match ones present in the FCS files.<br> CytoFlagR will not be able to detect them before transformation if they do not match. 
 
 Example marker panel file 
 <p style="text-indent: 40px;">
-   <img src="https://github.com/AndorfLab/cytoFlagR/blob/main/Figures/marker_panel_file.PNG" height="300">
+   <img src="https://github.com/AndorfLab/cytoFlagR/blob/main/Figures/marker_panel_file.PNG" height="250">
 </p>
 
+<dl>
+<h3> FCS files information with the following columns:  
 
-### FCS files information with the following columns:  
+<h4> <dd>1. FCS file names [example: 'example_fcs_file_control_x_batch_1.fcs']
 
-#### 1. FCS file names  
+<h4> 2. control sample/biological sample names [example: 'control_1', 'PMA_stimulated_control_1', etc.]
 
-#### 2. control sample/biological sample information  
+<h4> 3. batch information  
 
-#### 3. batch information  
+<h4> 4. (optional) sample ID   
 
-#### 4. sample ID (optional)  
+<h4> 5. sample group (for example different stimulations or different type of control samples, optional) 
 
-#### 5. sample group (for example different stimulations or different type of control samples, optional) 
+Please ensure that the column containing the file names is called `‘file’`, the columns containing control sample names and batch numbers should be called `'control'` and `'batch'`.
 
-Please ensure that the column containing the file names is called ‘file’ 
-
-
+Example fcs meta-data file 
+<p style="text-indent: 40px;">
+   <img src="https://github.com/AndorfLab/cytoFlagR/blob/main/Figures/fcs_info.PNG" height="350">
+</p>
 
 ### A folder/directory with all FCS files to be assessed using cytoFlagR.  
 #### If you use `devtools::install_github()` to download cytoFlagR, all FCS files must be stored in the `data/` folder
 
+#### Example folder structure 
+<img src="https://github.com/AndorfLab/cytoFlagR/blob/main/Figures/folder_structure.png" height="250">
 
+# ${\color{#539DDD}{\textnormal{\textbf{Example\thinspace Usage}}}}$
 
-# Example Usage
+#### In this example, the CytoNorm dataset [(Van Gassen et al. 2020)](https://doi.org/10.1002/cyto.a.23904) is used. This is a mass cytometry dataset. The number of batches used is 10 and the number of control samples: 4 (two unstimulated and two IFNa-LPS stimulated controls). Download the FCS files from FlowRepository [FR-FCM-Z247](http://flowrepository.org/id/FR-FCM-Z247)
 
-#### In this example, the CytoNorm dataset is used. This is a mass cytometry dataset. The number of batches used is 10 and the number of control samples: 4 (two unstimulated, two stimulated). Download the FCS files from FlowRepository [FR-FCM-Z247](http://flowrepository.org/id/FR-FCM-Z247)
-
-#### Load all required functions to use cytoFlagR. Make sure they are within your `cytoFlagR` folder.
+#### Load all required functions to use cytoFlagR. Make sure they are within your `cytoFlagR` folder. These functions are required for cytoFlagR to run smoothly on your data. Refer to folder structure above
 
 ```
 source("cytoFlagR_R_functions.R")
@@ -64,7 +69,7 @@ source("referenceMarkerSelection.R")
 #### Select your data folder and read the fcs meta-data and marker information files
 
 ```
-work.dir<-getwd() ### folder where cytoFlagR and related files are stored
+work.dir<-getwd() ### this command stores the location of the folder where cytoFlagR and related files are stored
 data.dir<-rstudioapi::selectDirectory(caption = "Select FCS file folder", label = "Select", 
                                       path = getActiveProject()) ### folder where all FCS files, marker information file, and fcs meta-data file exist
 ### fcs information file
@@ -76,25 +81,27 @@ marker_tbl<-data.frame(readr::read_delim(file.path(data.dir,"panel_markers.tsv")
 
 #### Create an output folder to store cytoFlagR's outputs. Extract the list of markers and fluorophore/metal tags from your marker table.
 ```
+### this command creates the output folder where cytoFlagR is located. An example of what the folder would be named is: `output_25.05.15_173512` which is the "date_time" when the folder was created 
 output.dir<-file.path(paste0("output_",format(Sys.time(), "%Y.%m.%d_%H%M%S")))
 dir.create(output.dir,recursive = TRUE, showWarnings = FALSE) ### this is the folder where your outputs
 
-### store the tag and marker lists as well as their column names
+### store the list of your metal tags or fluorophore names used along with the list of your marker names
 tag_list<-marker_tbl[,"PnN"]
 markers<-marker_tbl[,"PnS"]
 
-tag_col<-names(marker_tbl)[1]
-marker_col<-names(marker_tbl)[2]
+tag_col<-"PnN"
+marker_col<-"PnS"
 ```
 
 
-## Step 1
-#### Select an appropriate cofactor to transform your fcs files using `arcsinh` transformation. This changes with the dataset type.
+## ${\color{#539DDD}{\textnormal{\textsf{Step\thinspace 1}}}}$
 
-#### cofactors commonly used in the field are -
-#### 1. Mass Cytometry (CyTOF) datasets: 5 (some older publications also use 15)
-#### 2. Conventional Flow Cytometry datasets: 150
-#### 3. Spectral Flow Cytometry datasets: 6000
+<h4> Select an appropriate cofactor to transform your fcs files using `arcsinh` transformation. This changes with the dataset type.
+<dl>
+<h4> cofactors commonly used in the field are -
+<h4> <dd>1. Mass Cytometry (CyTOF) datasets: 5 (some older publications also use 15)
+<h4> 2. Conventional Flow Cytometry datasets: 150
+<h4> 3. Spectral Flow Cytometry datasets: 6000
 
 #### A transformed data frame with batch and control sample information is created
 ```
@@ -107,14 +114,14 @@ ffdf<-create_transformed_dataframe(cf = cf, fcs_info = fcs.info, tag_list = tag_
                                    output_dir = output.dir, file_dir = data.dir)
 ```
 
-
-#### Preliminary visual inspection of data. The first output visualizations of cytoFlagR are:
+<dl>
+<h4> Preliminary visual inspection of data. The first output visualizations of cytoFlagR are:
  
-#####   i. a barplot for the number of cells per control sample to check for variations in cell number, 
-#####  ii. a Multi-Dimensional Scaling Plot to check for batches that are separated, and 
-##### iii. a UMAP of cells in the control samples coloured by batch to check for uneven batch mixing
+<h4>   <dd>i. a barplot for the number of cells per control sample to check for variations in cell number, 
+<h4>  ii. a Multi-Dimensional Scaling Plot to check for batches that are separated, and 
+<h4> iii. a UMAP of cells in the control samples coloured by batch to check for uneven batch mixing
 
-##### NOTE: you are allowed to set your own axis label size as well as plot width and height for all the plots cytoFlagR generates
+##### NOTE: you can set your own axis label size as well as plot width and height for all the plots cytoFlagR generates.
 
 ```
 batch_col<-"batch"
@@ -147,7 +154,9 @@ generate_UMAP(df = ffdf, batch_colm = batch_col, control_colm = control_col,
 ```
 
 #### For the IQR-based assessments, marker expression distributions across batches for every control are divided into negative and positive populations using a cutoff value. This is generated automatically by cytoFlagR. 
-Marker expression density plots are generated for each marker with automated cutoff values. However, you, as a user can change these cutoffs for every marker to one that you deem more appropriate or read a file with your own cutoffs if you wish.
+Marker expression density plots are generated for each marker with automated cutoff values. 
+
+NOTE: Using `editMarkerTable` below, marker threshold values can be updated and saved based on user discretion 
 
 ```
 ### remove reference marker
@@ -156,6 +165,7 @@ markers_1<-as.character(marker_tbl[which(marker_tbl$status!="reference"),"PnS"])
 markers_1<-selectMarkerList(marker_tbl, column_name = marker_col)
 
 #### dataset type: change to "flow" if using spectral or conventional flow data
+#### you may set subsample = "yes" if you want to use a subsampled version of your data to calculate these thresholds
 auto_cutoffs<-data.frame(automated_threshold_DF(df = ffdf, markers = markers_1, 
                                                 control_list = controls, batch_list = batches, 
                                                 batch_colm = batch_col, subsample = "no", 
@@ -178,8 +188,7 @@ write_density_plot_per_marker(marker_list = markers_1, df = ffdf, batch_list = b
 editMarkerTable(auto_cutoffs)
 ```
 
-#### Generate biaxial dotplots of marker densities against a reference marker with automated cutoff values
-
+#### Generate biaxial dotplots of marker densities against a reference marker with automated cutoff values. You can choose a marker from your marker list using `referenceMarkerSelection` to plot this against other markers in the biaxial density plots of marker expression.
 ```
 ### launch the interface to choose a reference marker
 ref_marker<-referenceMarkerSelection(marker_tbl, column_name = marker_col)
@@ -192,7 +201,7 @@ draw_biaxial_dotplots(df = ffdf, ref_marker = ref_marker, marker_list = markers_
 ```
 
 
-## Step 2
+## ${\color{#539DDD}{\textnormal{\textsf{Step\thinspace 2}}}}$
 #### These automated marker thresholds are used to get the negative populations, positive populations, and percent positive cells of all markers and all controls. The MFI values for negative and positive populations are calculated and the final median marker expressions are used by cytoFlagR.
 
 ```
