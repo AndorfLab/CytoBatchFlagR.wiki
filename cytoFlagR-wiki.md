@@ -5,13 +5,17 @@
 
 ### Marker panel file with the following columns:  
 
-#### 1. metal/fluorophore names [Column 1: "PnN"] 
+####    1. metal/fluorophore names [Column 1: "PnN"] 
 
-#### 2. marker names [Column 2: "PnS"] 
+####    2. marker names [Column 2: "PnS"] 
 
 Please ensure that the marker and metal/fluorophore names match ones present in the FCS files. CytoFlagR will not be able to detect them before transformation if they do not match. 
 
-![example marker file](Figures/marker_panel_file.PNG)
+Example marker panel file 
+<p style="text-indent: 40px;">
+   <img src="https://github.com/AndorfLab/cytoFlagR/blob/main/Figures/marker_panel_file.PNG" height="300">
+</p>
+
 
 ### FCS files information with the following columns:  
 
