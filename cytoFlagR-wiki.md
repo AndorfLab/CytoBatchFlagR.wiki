@@ -5,16 +5,13 @@
 
 ### Marker panel file with the following columns:  
 
-#### 1. metal/fluorophore information [Column 1] 
+#### 1. metal/fluorophore names [Column 1: "PnN"] 
 
-#### 2. marker information [Column 2] 
-
-#### 3. status to indicate if the marker is a phenotype, functional or reference marker [Column 3] 
-
+#### 2. marker names [Column 2: "PnS"] 
 
 Please ensure that the marker and metal/fluorophore names match ones present in the FCS files. CytoFlagR will not be able to detect them before transformation if they do not match. 
 
-
+![example marker file](Figures/marker_panel_file.PNG)
 
 ### FCS files information with the following columns:  
 
