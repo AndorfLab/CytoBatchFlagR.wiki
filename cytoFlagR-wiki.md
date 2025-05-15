@@ -26,7 +26,7 @@ Example marker panel file
 
 <h4> 3. batch information  
 
-<h4> 4. (optional) sample ID    
+<h4> 4. (optional) sample ID  [example: 'control_1_batch_1']
 
 Please ensure that the column containing the file names is called `‘file’`, the columns containing control sample names and batch numbers should be called `'control'` and `'batch'`.
 
