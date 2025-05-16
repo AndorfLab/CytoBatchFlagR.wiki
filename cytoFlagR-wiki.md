@@ -353,8 +353,6 @@ seed<-250
 filter_df<-getFlowSOM_clusters(data_f = ffdf, markers = pheno_markers, seed = seed, 
                                meta_cluster_num = meta_cluster_num, samps = sample_ids, num = 20000, 
                                output_dir = output.dir)
-### reset to your current working directory to ensure plots are saved in your output folder
-setwd(work.dir)
 
 ### get the list of clusters determined
 cell_cluster_vector<-filter_df[,"cluster"]
