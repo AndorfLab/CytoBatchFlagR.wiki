@@ -376,7 +376,7 @@ clustering_heatmap(cluster_df = filter_df, markers = pheno_markers, cluster_colr
                    output_dir = output.dir,width = 11.5, height = 8)
 ```
 
-<h4> Next, cytoFlagR checks if any of the batches have an impact on the cell clusters by calculating the proportion of cells from these batches in each cluster as well as if these problematic batches exist in all or only one control sample.<br>A UMAP of clusters coloured by batch colours is generated as an additional visualization to check if certain batches drive certain clusters.
+<h4> Next, cytoFlagR checks if any of the batches have an impact on the cell clusters by calculating the proportion of cells from these batches in each cluster as well as if these problematic batches exist in all or only one control sample. If no batches impacting clustering are found, do not run the `proportion_of_batches_across_control_samples ` function.<br>A UMAP of clusters coloured by batch colours is generated as an additional visualization to check if certain batches drive certain clusters.
 
 ```
 ### barplots of batch proportions per cluster; list of batches > 2x expected proportion saved
