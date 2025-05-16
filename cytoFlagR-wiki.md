@@ -125,7 +125,8 @@ ffdf<-create_transformed_dataframe(cf = cf, fcs_info = fcs.info, tag_list = tag_
 <h4> iii. a UMAP of cells in the control samples coloured by batch to check for uneven batch mixing
 </dl>
 
-<h4> NOTE: you can set your own axis label size as well as plot width and height for all the plots cytoFlagR generates.<br> Generating the UMAP plot takes some time, please be patient. 
+<h4> NOTE: you can set your own axis label size as well as plot width and height for all the plots cytoFlagR generates. Generating the UMAP plot takes some time, please be patient. 
+
 
 ```
 controls<-as.character(unique(fcs.info$control)) ### you may input your own character list if you want the names to be ordered. For example: controls<-as.character("control_1","control_2","control_3")
@@ -179,8 +180,8 @@ write_density_plot_per_marker(marker_list = markers_1, df = ffdf, batch_list = b
 ```
 
 NOTE: Using `editMarkerTable` below, marker threshold values can be updated and saved based on user discretion 
-<h4> launch interface to update your marker thresholds and save them
-If you are satisfied with the current marker thresholds, please launch this app and download the existing marker thresholds to use the dataframe for the subsequent steps of cytoFlagR.
+<h4> launch interface to update your marker thresholds and save them. <br>
+Or, if you are satisfied with the current marker thresholds, please launch this app and download the existing marker thresholds to use the dataframe for the subsequent steps of cytoFlagR.
 
 ```
 ### launch interface to update your marker thresholds
@@ -284,7 +285,8 @@ generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf, type = "%pos", markers = mar
 
 # ${\color{#539DDD}{\textnormal{\textsf{Step\thinspace 3}}}}$
 
-<h4> EMD-based assessments use complete marker distributions across batches and controls. For every marker in every control sample, pairwise EMD of pairs of batches are calculated. A pair of batches with a greater EMD measure means they are more dissimilar to each other and a lower EMD measure indicates similarity between the distributions.
+<h4> EMD-based assessments use complete marker distributions across batches and controls. For every marker in every control sample, pairwise EMD of pairs of batches are calculated. A pair of batches with a greater EMD measure means they are more dissimilar to each other and a lower EMD measure indicates similarity between the distributions.<br>
+
 
 ```
 ### prepare data for EMD calculations, reshape the data to long form
@@ -296,7 +298,8 @@ pairwise_EMDs_per_marker<-EMD_list(df = cdf, samps = sample_ids, markers = marke
                                    batch_list = batches, control_list = controls, num = 20000)
 ```
 
-<h4> A heat map of EMDs of all batch pairs for every marker and control sample are visualized as a heat map along with the median EMD value for every batch. These median EMDs are ordered and visualized as boxplots. Default threshold is 5, which is recommended for Spectral datasets. For mass cytometry datasets, recommended threshold is 3 (threshold needs to be defined by user).
+<h4> A heat map of EMDs of all batch pairs for every marker and control sample are visualized as a heat map along with the median EMD value for every batch. These median EMDs are ordered and visualized as boxplots. Default threshold is 5, which is recommended for Spectral datasets. For mass cytometry datasets, recommended threshold is 3 (threshold needs to be defined by user).<br>
+
 
 ```
 ### define EMD threshold here:
