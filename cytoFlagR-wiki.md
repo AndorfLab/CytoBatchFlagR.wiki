@@ -157,6 +157,7 @@ generate_UMAP(df = ffdf, batch_colm = "batch", control_colm = "control",
 
 <h4> For the IQR-based assessments, marker expression distributions across batches for every control are divided into negative and positive populations using a threshold value. This is generated automatically by cytoFlagR.<br> Marker expression density plots are generated for each marker with automated thresholds. 
 
+In the code below, change `dataset type` to "flow" if using spectral or conventional flow data.
 
 ```
 ### Use this to interface to deselect markers you don't want to evaluate and save the rest to calculate marker thresholds:
