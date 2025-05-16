@@ -422,4 +422,4 @@ generate_cluster_UMAP(df = filter_df, marker_list = pheno_markers, batch_list = 
 
 <h3> With this comprehensive assessment of your dataset using cytoFlagR, you are now able to determine the right solution to correct for these potential batch effects by exclusion of potentially problematic batches or markers from your downstream analysis or applying a suitable batch normalization tool on your data.
 
-You can implement cytoFlagR on a spectral dataset that's described in our paper as well. Download the data from Zenodo: [15388817](https://zenodo.org/records/15388817)
+You can also implement cytoFlagR on a spectral dataset that's described in our paper. Download the data from Zenodo: [15388817](https://zenodo.org/records/15388817)
