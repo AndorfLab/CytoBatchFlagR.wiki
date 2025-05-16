@@ -31,7 +31,7 @@ Example marker panel file
 
 Please ensure that the column containing the file names is called `‘file’`, the columns containing control sample names and batch numbers should be called `'control'` and `'batch'`.
 
-Example fcs meta-data file 
+Example FCS meta-data file 
 <p style="text-indent: 40px;">
    <img src="https://github.com/AndorfLab/cytoFlagR/blob/main/Figures/fcs_info.PNG" height="350">
 </p>
@@ -46,7 +46,7 @@ Example fcs meta-data file
 
 #### In this example, the CytoNorm dataset [(Van Gassen et al. 2020)](https://doi.org/10.1002/cyto.a.23904) is used. This is a mass cytometry dataset with 10 batches and 4 control samples (two unstimulated and two IFNa-LPS stimulated controls). Download the FCS files from FlowRepository [FR-FCM-Z247](http://flowrepository.org/id/FR-FCM-Z247)
 
-#### Load all required functions to use cytoFlagR. Make sure they are within your `cytoFlagR` folder. These functions are required for cytoFlagR to run smoothly on your data. Refer to folder structure above
+#### Load all required functions to use cytoFlagR. Make sure they are within your `cytoFlagR` folder. These functions are required for cytoFlagR to run on your data. Refer to folder structure above
 
 ```
 source("cytoFlagR_R_functions.R")
@@ -65,13 +65,14 @@ source("referenceMarkerSelection.R")
 ```
 
 
-#### Select your data folder and read the fcs meta-data and marker information files
+#### Select your data folder using the pop-up. Read the FCS meta-data and marker information files.
 
 ```
 work.dir<-getwd() ### this command stores the location of the folder where cytoFlagR and related files are stored
+### folder where all FCS files, marker information file, and FCS meta-data file exist
 data.dir<-rstudioapi::selectDirectory(caption = "Select FCS file folder", label = "Select", 
-                                      path = getActiveProject()) ### folder where all FCS files, marker information file, and fcs meta-data file exist
-### fcs information file
+                                      path = getActiveProject()) 
+### FCS information file
 fcs.info<-data.frame(readr::read_delim(file.path(data.dir,"fcs_file_info.csv")))
 
 ### marker and fluorophore/metal tag information file
@@ -95,7 +96,7 @@ markers<-marker_tbl[,"PnS"]
 <dl>
 <h4> Select an appropriate cofactor to transform your fcs files using `arcsinh` transformation. This changes with the dataset type.
 
-<h4> cofactors commonly used in the field are -
+<h4> Cofactors commonly used in the field are -
 <h4> <dd>1. Mass Cytometry (CyTOF) datasets: 5 (some older publications also use 8 or 15)
 <h4> 2. Conventional Flow Cytometry datasets: 150
 <h4> 3. Spectral Flow Cytometry datasets: 6000
@@ -119,8 +120,8 @@ ffdf<-create_transformed_dataframe(cf = cf, fcs_info = fcs.info, tag_list = tag_
 
 <h4> Preliminary visual inspection of data. The first output visualizations of cytoFlagR are:
 <dl>
-<h4>   <dd>i. a barplot for the number of cells per control sample to check for variations in cell number, 
-<h4>  ii. a Multi-Dimensional Scaling Plot to check for batches that are separated, and 
+<h4>   <dd>i. a barplot for the number of cells per control sample to check for variations in cell number 
+<h4>  ii. a Multi-Dimensional Scaling Plot to check for batches that are separated
 <h4> iii. a UMAP of cells in the control samples coloured by batch to check for uneven batch mixing
 </dl>
 
@@ -154,11 +155,11 @@ generate_UMAP(df = ffdf, batch_colm = "batch", control_colm = "control",
 
 ```
 
-<h4> For the IQR-based assessments, marker expression distributions across batches for every control are divided into negative and positive populations using a cutoff value. This is generated automatically by cytoFlagR.<br> Marker expression density plots are generated for each marker with automated cutoff values. 
+<h4> For the IQR-based assessments, marker expression distributions across batches for every control are divided into negative and positive populations using a threshold value. This is generated automatically by cytoFlagR.<br> Marker expression density plots are generated for each marker with automated thresholds. 
 
 
 ```
-### Use this to interface to deselect markers you don't want to evaluate and save the rest to calculate marker cutoffs:
+### Use this to interface to deselect markers you don't want to evaluate and save the rest to calculate marker thresholds:
 markers_1<-selectMarkerList(marker_tbl, column_name = marker_col)
 
 #### dataset type: change to "flow" if using spectral or conventional flow data
@@ -181,12 +182,12 @@ NOTE: Using `editMarkerTable` below, marker threshold values can be updated and 
 
 ```
 ### launch interface to update your marker thresholds
-### Change automated marker cutoff values, close the app after downloading file
+### Change automated marker threshold values, close the app after downloading file
 
 editMarkerTable(auto_cutoffs)
 ```
 
-<h4> Generate biaxial dotplots of marker densities against a reference marker with automated cutoff values.<br>You can choose a marker from your marker list using `referenceMarkerSelection` to plot this against other markers in the biaxial density plots of marker expression.
+<h4> Generate biaxial dotplots of marker densities against a reference marker with automated thresholds.<br>You can choose a marker from your marker list using `referenceMarkerSelection` to plot this against other markers in the biaxial density plots of marker expression.
 
 ```
 ### launch the interface to choose a reference marker
