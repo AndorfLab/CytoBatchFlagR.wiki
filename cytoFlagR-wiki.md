@@ -125,7 +125,7 @@ ffdf<-create_transformed_dataframe(cf = cf, fcs_info = fcs.info, tag_list = tag_
 <h4> iii. a UMAP of cells in the control samples coloured by batch to check for uneven batch mixing
 </dl>
 
-<h4> NOTE: you can set your own axis label size as well as plot width and height for all the plots cytoFlagR generates.
+<h4> NOTE: you can set your own axis label size as well as plot width and height for all the plots cytoFlagR generates.<br> Generating the UMAP plot takes some time, please be patient. 
 
 ```
 controls<-as.character(unique(fcs.info$control)) ### you may input your own character list if you want the names to be ordered. For example: controls<-as.character("control_1","control_2","control_3")
@@ -180,6 +180,7 @@ write_density_plot_per_marker(marker_list = markers_1, df = ffdf, batch_list = b
 
 NOTE: Using `editMarkerTable` below, marker threshold values can be updated and saved based on user discretion 
 <h4> launch interface to update your marker thresholds and save them
+If you are satisfied with the current marker thresholds, please launch this app and download the existing marker thresholds to use the dataframe for the subsequent steps of cytoFlagR.
 
 ```
 ### launch interface to update your marker thresholds
@@ -189,6 +190,8 @@ editMarkerTable(auto_cutoffs)
 ```
 
 <h4> Generate biaxial dotplots of marker densities against a reference marker with automated thresholds.<br>You can choose a marker from your marker list using `referenceMarkerSelection` to plot this against other markers in the biaxial density plots of marker expression.
+
+NOTE: This process takes an even longer time than the UMAPs, you may choose to skip it or generate these plots after the other steps of `cytoFlagR`. Launch the interface to choose a reference marker for the dot-plots.
 
 ```
 ### launch the interface to choose a reference marker
