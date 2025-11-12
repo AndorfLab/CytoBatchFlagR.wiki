@@ -298,7 +298,7 @@ generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf, type = "%pos", markers = mar
 ```
 
 
-# Step 3: Earth Mover’s Distance-Based Assessment
+# Step 3: Earth Mover’s Distance (EMD)-Based Assessment
 
 In this step, the EMD-based assessments use complete marker distributions across batches and controls. For every marker in every control sample, the EMD of pairs of batches are calculated. A pair of batches with a greater EMD measure means they are more dissimilar to each other, while a lower EMD measure indicates more similarity between the distributions.
 
