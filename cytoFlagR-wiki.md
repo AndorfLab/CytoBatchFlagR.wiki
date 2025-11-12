@@ -219,7 +219,7 @@ draw_biaxial_dotplots(df = ffdf, ref_marker = ref_marker, marker_list = markers_
 ```
 
 
-# Step 2: Inter Quartile Range (IQR)-Based Assessment 
+# Step 2: Interquartile Range (IQR)-Based Assessment 
 
 In Step 2, the automated marker thresholds are used to get the negative populations, positive populations, and percent positive cells of all markers and all controls. The MFI values for negative and positive populations are calculated along with the percent of positive cells, which are used by cytoFlagR for the IQR-based assessments.
 
@@ -357,7 +357,7 @@ generate_ranked_flagged_hmap(emd_df = emdf, iqr_df = iqrdf, batch_list = batches
 ```
 
 
-# Step 5: Unsupervised Clustering-based Assessment
+# Step 5: Unsupervised Clustering-Based Assessment
 
 CytoFlagR evaluates cell populations determined by unsupervised clustering of control samples across all batches and selected markers to check for technical variations that can potentially impact these clusters.
 
@@ -445,4 +445,4 @@ generate_cluster_UMAP(df = filter_df, marker_list = pheno_markers, batch_list = 
 
 The outputted metrics and figures should provide you with a comprehensive assessment of your dataset. Now, you can determine the right solution to correct for these potential batch effects. It may be best to exclude potential problematic batches or markers altogether from your downstream analysis. Alternatively, you can apply a suitable batch normalization algorithm to your data.
 
-If you would like to try cytoFlagR on another dataset, you can also use the spectral dataset that's described in our paper. Download the data from Zenodo: [15388817](https://zenodo.org/records/15388817).
+If you would like to try cytoFlagR on another dataset, you can also use the spectral dataset that's described in our paper. Download the data from Zenodo ([15388817](https://zenodo.org/records/15388817)).
