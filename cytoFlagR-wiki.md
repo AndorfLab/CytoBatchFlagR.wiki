@@ -1,52 +1,54 @@
-# Getting started
+
+# Required Input Files
+
+## Marker Panel File
+
+This marker panel file should be a TSV, TXT, or CSV file (called `panel_markers.tsv`,`panel_markers.txt` or `panel_markers.csv`). It should contain the following columns:   
+
+1. Metal/fluorophore names [Called "PnN"]
+
+2. Marker names [Called "PnS"]
+
+Please ensure that the marker and metal/fluorophore names match the ones present in the FCS files. CytoFlagR will not be able to detect them before transformation if they do not match. 
+
+If your marker and fluorophore/metal names are switched, you may install and use the [cytutils R package](https://github.com/ismms-himc/cytutils) to rename them in your FCS files before transformation with cytoFlagR.
 
 
-# ${\color{#539DDD}{\textnormal{\textbf{Required\thinspace inputs\thinspace and\thinspace file\thinspace formats}}}}$
-
-<dl>
-<h3> Marker panel file called `panel_markers.tsv`,`panel_markers.txt` or `panel_markers.csv` with the following columns:  
-
-<h4>  <dd>1. metal/fluorophore names [Column 1: "PnN"]
-
-<h4>  2. marker names [Column 2: "PnS"]
-</dl>
-
-Please ensure that the marker and metal/fluorophore names match ones present in the FCS files.<br> CytoFlagR will not be able to detect them before transformation if they do not match. If your marker and fluorophore/metal names are switched, you may install and use `cytutils` R package from [here](https://github.com/ismms-himc/cytutils) to rename them in your FCS files before transformation using`cytoFlagR`.
-
-Example marker panel file 
+Example marker panel file: 
 <p style="text-indent: 40px;">
    <img src="https://github.com/AndorfLab/cytoFlagR/blob/main/Figures/marker_panel_file.PNG" height="250">
 </p>
 
-<dl>
-<h3> FCS files information file called `fcs_file_info.csv`, `fcs_file_info.tsv` or `fcs_file_info.txt` with the following columns:  
+## FCS Information File 
 
-<h4> <dd>1. FCS file names [Column 1: "file"]<br>(example: 'example_fcs_file_control_x_batch_1.fcs')
+This information file should be a TSV, TXT, or CSV file (called `fcs_file_info.tsv`, `fcs_file_info.txt`, or `fcs_file_info.csv`) and contain the following columns:  
 
-<h4> 2. control sample names [Column 2: "control"]<br>(example: 'control_1', 'PMA_stimulated_control_1', etc.)
+1. FCS file names [Called "file"]
 
-<h4> 3. batch number  [Column 3: "batch"]<br>Please make sure your batch number starts with "B" or any other suitable alphabet if they are just numbers (for example: 01, 02, 03, etc. should be B01, B02, B03, etc.)
+2. Batch number [Called "batch"]
+   * Please make sure your batch number starts with "B" or any other suitable letter if they are just numbers (for example: 01, 02, 03, etc. should be B01, B02, B03, etc.)
 
-</dl>
+3. Control sample names [Called "control"]
 
-Please ensure that the column containing the file names is called `‘file’`, the columns containing control sample names and batch numbers should be called `'control'` and `'batch'`.
-
-Example FCS meta-data file 
+Example information file: 
 <p style="text-indent: 40px;">
    <img src="https://github.com/AndorfLab/cytoFlagR/blob/main/Figures/fcs_info.PNG" height="350">
 </p>
 
-### A folder/directory with all FCS files to be assessed using cytoFlagR.  
-#### If you use `devtools::install_github()` to download cytoFlagR, all FCS files must be stored in the `data/` folder
+## FCS Files
+The tool requires a folder/directory with all FCS files that will be assessed with cytoFlagR. 
 
-#### Example folder structure 
+
+Example folder structure:
+
 <img src="https://github.com/AndorfLab/cytoFlagR/blob/main/Figures/folder_structure.png" height="250">
 
-# ${\color{#539DDD}{\textnormal{\textbf{Example\thinspace Usage}}}}$
+# Prepare Example Data
 
-#### In this example, the CytoNorm dataset [(Van Gassen et al. 2020)](https://doi.org/10.1002/cyto.a.23904) is used. This is a mass cytometry dataset with 10 batches and 4 control samples (two unstimulated and two IFNa-LPS stimulated controls). Download the FCS files from FlowRepository [FR-FCM-Z247](http://flowrepository.org/id/FR-FCM-Z247)
+In this example, the CytoNorm dataset [(Van Gassen et al. 2020)](https://doi.org/10.1002/cyto.a.23904) is used. This is a mass cytometry dataset with 10 batches and 4 control samples (two unstimulated and two IFNa-LPS stimulated controls). Please download the FCS files from FlowRepository ([FR-FCM-Z247](http://flowrepository.org/id/FR-FCM-Z247)).
 
-#### Load all required functions to use cytoFlagR. Make sure they are within your `cytoFlagR` folder. These functions are required for cytoFlagR to run on your data. Refer to folder structure above
+
+First, load all required functions to use cytoFlagR. Make sure they are within your `cytoFlagR` folder. These functions are required for cytoFlagR to run on your data.
 
 ```
 source("cytoFlagR_R_functions.R")
@@ -63,9 +65,9 @@ source("selectMarkerList.R")
 
 source("referenceMarkerSelection.R")
 ```
+<hr>
 
-
-#### Select your data folder using the pop-up. Read the FCS meta-data and marker information files.
+Next, select your FCS data folder using the pop-up. Then, read in the FCS information and marker panel files.
 
 ```
 work.dir<-getwd() ### this command stores the location of the folder where cytoFlagR and related files are stored
@@ -78,8 +80,12 @@ fcs.info<-data.frame(readr::read_delim(file.path(data.dir,"fcs_file_info.csv")))
 ### marker and fluorophore/metal tag information file
 marker_tbl<-data.frame(readr::read_delim(file.path(data.dir,"panel_markers.tsv")))
 ```
+<hr>
 
-#### Create an output folder to store cytoFlagR's outputs.<br>Extract the list of markers and fluorophore/metal tags from your marker table.<br>An example of what the created output folder would be named as: `output_25.05.15_173512` which is the "date_time" when the folder was created
+Now, create an output folder to store cytoFlagR's outputs. An example of what the created output folder would be named as is 'output_25.05.15_173512', which includes the *date_time* when the folder was created.
+
+After the directory is created, extract the list of markers and fluorophore/metal tags from your marker table. 
+
 ```
 ### this command creates the output folder where cytoFlagR is located.  
 output.dir<-file.path(paste0("output_",format(Sys.time(), "%Y.%m.%d_%H%M%S")))
@@ -91,18 +97,19 @@ markers<-marker_tbl[,"PnS"]
 ```
 
 
-# ${\color{#539DDD}{\textnormal{\textsf{Step\thinspace 1}}}}$
+# Step 1: Pre-processing and Visual Assessment of the Data
 
-<dl>
-<h4> Select an appropriate cofactor to transform your fcs files using `arcsinh` transformation. This changes with the dataset type.
+First, select an appropriate cofactor to transform your FCS files using an `arcsinh` transformation. The specified cofactor is dependent on your data.
 
-<h4> Cofactors commonly used in the field are -
-<h4> <dd>1. Mass Cytometry (CyTOF) datasets: 5 (some older publications also use 8 or 15)
-<h4> 2. Conventional Flow Cytometry datasets: 150
-<h4> 3. Spectral Flow Cytometry datasets: 6000
-</dl>
+Cofactors commonly used in the field are:
 
-<h4> A transformed data frame with batch and control sample information is created
+1. Mass Cytometry (CyTOF) datasets: 5 (some older publications also use 8 or 15)
+
+2. Conventional Flow Cytometry datasets: 150
+
+3. Spectral Flow Cytometry datasets: 6000
+
+Once a cofactor is chosen, a transformed data frame with batch and control sample information is created with the function below.
 
 ```
 ### transformation cofactor. Set your own according to data type here:
@@ -117,16 +124,18 @@ ffdf<-create_transformed_dataframe(cf = cf, fcs_info = fcs.info, tag_list = tag_
                                    output_dir = output.dir, file_dir = data.dir)
 ```
 
+<hr>
+Next, there is a preliminary visual inspection of the data. These initial output visualizations include:
 
-<h4> Preliminary visual inspection of data. The first output visualizations of cytoFlagR are:
-<dl>
-<h4>   <dd>i. a barplot for the number of cells per control sample to check for variations in cell number 
-<h4>  ii. a Multi-Dimensional Scaling Plot to check for batches that are separated
-<h4> iii. a UMAP of cells in the control samples coloured by batch to check for uneven batch mixing
-</dl>
+1. A barplot for the number of cells per control sample to check for variations in cell number 
 
-<h4> NOTE: you can set your own axis label size as well as plot width and height for all the plots cytoFlagR generates. Generating the UMAP plot takes some time, please be patient. 
+2. A Multi-Dimensional Scaling (MDS) plot to check for batches that are separated
 
+3. A Uniform manifold approximation and projection (UMAP) plot of cells in the control samples, colored by batch to check for uneven batch mixing
+
+You can set your own axis label size, as well as plot width and height, for all the plots cytoFlagR generates. 
+
+Generating the UMAP plot may be time-consuming, please be patient. 
 
 ```
 controls<-as.character(unique(fcs.info$control)) ### you may input your own character list if you want the names to be ordered. For example: controls<-as.character("control_1","control_2","control_3")
@@ -155,10 +164,11 @@ generate_UMAP(df = ffdf, batch_colm = "batch", control_colm = "control",
               axis_size = 11, width = 5, height = 5)
 
 ```
+<hr>
 
-<h4> For the IQR-based assessments, marker expression distributions across batches for every control are divided into negative and positive populations using a threshold value. This is generated automatically by cytoFlagR.<br> Marker expression density plots are generated for each marker with automated thresholds. 
+The next part of the code concerns the IQR-based assessments. Marker expression distributions across batches for every control are divided into negative and positive populations using a threshold value. This is generated automatically by cytoFlagR. Marker expression density plots are generated for each marker with automated thresholds. 
 
-In the code below, change `dataset type` to "flow" if using spectral or conventional flow data.
+In the code below, change dataset_type to "flow" if using spectral or conventional flow data.
 
 ```
 ### Use this to interface to deselect markers you don't want to evaluate and save the rest to calculate marker thresholds:
@@ -179,9 +189,11 @@ write_density_plot_per_marker(marker_list = markers_1, df = ffdf, batch_list = b
                                         file_name = "panel_marker_expression_densities")
 ```
 
-NOTE: Using `editMarkerTable` below, marker threshold values can be updated and saved based on user discretion 
-<h4> launch interface to update your marker thresholds and save them. <br>
-Or, if you are satisfied with the current marker thresholds, please launch this app and download the existing marker thresholds to use the dataframe for the subsequent steps of cytoFlagR.
+<hr>
+
+In the `editMarkerTable` function below, marker threshold values can be updated and saved based on user discretion. This function will launch an interface to update your marker thresholds and save them. 
+
+Alternatively, if you are satisfied with the current marker thresholds, please launch this app and download the existing marker thresholds to use for the subsequent steps of cytoFlagR.
 
 ```
 ### launch interface to update your marker thresholds
@@ -189,10 +201,11 @@ Or, if you are satisfied with the current marker thresholds, please launch this 
 
 editMarkerTable(auto_cutoffs)
 ```
+<hr>
 
-<h4> Generate biaxial dotplots of marker densities against a reference marker with automated thresholds.<br>You can choose a marker from your marker list using `referenceMarkerSelection` to plot this against other markers in the biaxial density plots of marker expression.
+Next, you can generate biaxial dotplots of marker densities against a reference marker with automated thresholds. You can choose a marker from your marker list using `referenceMarkerSelection` to plot this against other markers in the biaxial density plots of marker expression. 
 
-NOTE: This process takes an even longer time than the UMAPs, you may choose to skip it or generate these plots after the other steps of `cytoFlagR`. Launch the interface to choose a reference marker for the dot-plots.
+Please note, this process takes even longer to run than the UMAPs do. You may want to skip it or generate these plots after the other steps of cytoFlagR. 
 
 ```
 ### launch the interface to choose a reference marker
@@ -206,8 +219,9 @@ draw_biaxial_dotplots(df = ffdf, ref_marker = ref_marker, marker_list = markers_
 ```
 
 
-# ${\color{#539DDD}{\textnormal{\textsf{Step\thinspace 2}}}}$
-#### These automated marker thresholds are used to get the negative populations, positive populations, and percent positive cells of all markers and all controls. The MFI values for negative and positive populations are calculated along with the percent of positive cells which are used by cytoFlagR for the IQR-based assessments.
+# Step 2: Inter Quartile Range (IQR)-Based Assessment 
+
+In Step 2, the automated marker thresholds are used to get the negative populations, positive populations, and percent positive cells of all markers and all controls. The MFI values for negative and positive populations are calculated along with the percent of positive cells, which are used by cytoFlagR for the IQR-based assessments.
 
 ```
 ### MFIs of negative population
@@ -223,8 +237,9 @@ posdf<-data.frame(percent_pos_df_all(df = ffdf, markers = markers_1, cutf = upda
                                      ctrls = controls, sample_col_name = control_col, 
                                      batch_col_name = batch_col))
 ```
+<hr>
 
-#### Problematic batches present within each control sample for every marker are flagged for each of the three IQR based metrics (-MFI, +MFI, and %pos).<br>Batches flagged in the -MFI, +MFI, and %pos metric are visualized for every marker across all control samples visualized as boxplots
+Problematic batches present within each control sample for every marker are flagged for each of the three IQR based metrics (-MFI, +MFI, and %pos). Batches flagged in the -MFI, +MFI, and %pos metric are visualized for every marker across all control samples. They are visualized as boxplots.
 
 ```
 ### dataframe with IQR metric flags saved as a csv file
@@ -283,9 +298,9 @@ generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf, type = "%pos", markers = mar
 ```
 
 
-# ${\color{#539DDD}{\textnormal{\textsf{Step\thinspace 3}}}}$
+# Step 3: Earth Mover’s Distance-Based Assessment
 
-<h4> EMD-based assessments use complete marker distributions across batches and controls. For every marker in every control sample, pairwise EMD of pairs of batches are calculated. A pair of batches with a greater EMD measure means they are more dissimilar to each other and a lower EMD measure indicates similarity between the distributions.<br>
+In this step, the EMD-based assessments use complete marker distributions across batches and controls. For every marker in every control sample, the EMD of pairs of batches are calculated. A pair of batches with a greater EMD measure means they are more dissimilar to each other, while a lower EMD measure indicates more similarity between the distributions.
 
 
 ```
@@ -298,7 +313,9 @@ pairwise_EMDs_per_marker<-EMD_list(df = cdf, samps = sample_ids, markers = marke
                                    batch_list = batches, control_list = controls, num = 20000)
 ```
 
-<h4> A heat map of EMDs of all batch pairs for every marker and control sample are visualized as a heat map along with the median EMD value for every batch. These median EMDs are ordered and visualized as boxplots. Default threshold is 5, which is recommended for Spectral datasets. For mass cytometry datasets, recommended threshold is 3 (threshold needs to be defined by user).<br>
+<hr>
+
+The next function creates a heatmap of EMDs of all batch pairs for every marker and control sample, along with the median EMD value for every batch. These median EMDs are ordered and visualized as boxplots. The default threshold is 5, which is recommended for spectral datasets. For mass cytometry datasets, the recommended threshold is 3. Either way, the threshold needs to be defined by user.
 
 
 ```
@@ -328,9 +345,9 @@ rm(cdf)
 ```
 
 
-# ${\color{#539DDD}{\textnormal{\textsf{Step\thinspace 4}}}}$
+# Step 4: Summary of Results (For Parts 2 and 3)
 
-<h4> Next, cytoFlagR generates a summarized heat map of flags across all four assessment metrics (-MFI, +MFI, %pos, and EMD) for every marker, batch, and control sample ranked from most to least flagged batch and marker. This provides users with a comprehensive summary of potential batch effects that exist on a global scale in their data.
+Next, cytoFlagR generates a summarized heatmap of flags across all four assessment metrics (-MFI, +MFI, %pos, and EMD) for every marker, batch, and control sample, ranked from most to least flagged batch and marker. This provides users with a comprehensive summary of potential batch effects that exist on a global scale in their data.
 
 ```
 ### ranked, summarized heatmap of all assessment metrics
@@ -340,9 +357,9 @@ generate_ranked_flagged_hmap(emd_df = emdf, iqr_df = iqrdf, batch_list = batches
 ```
 
 
-# ${\color{#539DDD}{\textnormal{\textsf{Step\thinspace 5}}}}$
+# Step 5: Unsupervised Clustering-based Assessment
 
-<h4> Clustering-based assessment of dataset. cytoFlagR evaluates cell populations determined by unsupervised clustering of control samples across all batches and selected markers to check for technical variations that can potentially impact these clusters.
+CytoFlagR evaluates cell populations determined by unsupervised clustering of control samples across all batches and selected markers to check for technical variations that can potentially impact these clusters.
 
 ```
 ### generate unique clusters using FlowSOM
@@ -365,8 +382,9 @@ filter_df<-getFlowSOM_clusters(data_f = ffdf, markers = pheno_markers, seed = se
 ### get the list of clusters determined
 cell_cluster_vector<-filter_df[,"cluster"]
 ```
+<hr>
 
-<h4> Generate barplot of cluster sizes and a heatmap of scaled median marker expressions across clusters
+The following functions will generate a barplot of cluster sizes and a heatmap of scaled median marker expressions across clusters.
 
 ```
 ### generate cluster sizes plot
@@ -381,10 +399,13 @@ clustering_heatmap(cluster_df = filter_df, markers = pheno_markers, cluster_colr
                    meta_cluster_num = meta_cluster_num, axis_size = 15, num_size = 8.4, 
                    output_dir = output.dir,width = 11.5, height = 8)
 ```
+<hr>
 
-<h4> Next, cytoFlagR checks if any of the batches have an impact on the cell clusters by calculating the proportion of cells from these batches in each cluster as well as if these problematic batches exist in all or only one control sample. 
+Next, cytoFlagR checks if any of the batches have an impact on the cell clusters by calculating the proportion of cells from these batches in each cluster, as well as if these problematic batches exist in all or only one control sample. 
 
-If no batches impacting clustering are found, **DO NOT** run the `proportion_of_batches_across_control_samples ` function. A UMAP of clusters coloured by batch colours is generated as an additional visualization to check if certain batches drive certain clusters.
+If no batches impacting clustering are found, **DO NOT** run the `proportion_of_batches_across_control_samples ` function. 
+
+Finally, a UMAP of clusters colored by batch is generated as an additional visualization to check if certain batches drive certain clusters.
 
 ```
 ### barplots of batch proportions per cluster; list of batches > 2x expected proportion saved
@@ -420,7 +441,8 @@ generate_cluster_UMAP(df = filter_df, marker_list = pheno_markers, batch_list = 
                       output_dir = output.dir, axis_size = 15, width = 5, height = 5)
 ```
 
-<h4> With this comprehensive assessment of your dataset using cytoFlagR, you are now able to determine the right solution to correct for these potential batch effects by exclusion of potentially problematic batches or markers from your downstream analysis or applying a suitable batch normalization tool on your data.
+# Conclusion
 
+The outputted metrics and figures should provide you with a comprehensive assessment of your dataset. Now, you can determine the right solution to correct for these potential batch effects. It may be best to exclude potential problematic batches or markers altogether from your downstream analysis. Alternatively, you can apply a suitable batch normalization algorithm to your data.
 
-You can also implement cytoFlagR on a spectral dataset that's described in our paper. Download the data from Zenodo: [15388817](https://zenodo.org/records/15388817)
+If you would like to try cytoFlagR on another dataset, you can also use the spectral dataset that's described in our paper. Download the data from Zenodo: [15388817](https://zenodo.org/records/15388817).
