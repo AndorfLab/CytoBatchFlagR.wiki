@@ -182,7 +182,7 @@ In the code below, change dataset_type to "flow" if using spectral or convention
 
 ```
 ### Use this to interface to deselect markers you don't want to evaluate and save the rest to calculate marker thresholds:
-markers_1<-selectMarkerList(marker_tbl, column_name = marker_col)
+markers_1<-selectMarkerList(marker_tbl, column_name = "PnS")
 
 #### dataset type: change to "flow" if using spectral or conventional flow data
 #### you may set subsample = "yes" if you want to use a subsampled version of your data to calculate these thresholds
