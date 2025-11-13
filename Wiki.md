@@ -1,6 +1,8 @@
 
 # Required Input Files
 
+This section explains the required input files for the tool. Please ensure all files are placed in the same directory. 
+
 ## Marker Panel File
 
 This marker panel file should be a TSV, TXT, or CSV file (called `panel_markers.tsv`,`panel_markers.txt` or `panel_markers.csv`). It should contain the following columns:   
@@ -67,7 +69,7 @@ source("referenceMarkerSelection.R")
 ```
 <hr>
 
-Next, select your FCS data folder using the pop-up. Then, read in the FCS information and marker panel files.
+Next, select the folder that contains all the FCS files, the marker panel file, and the FCS information file. The following code will display a pop-up that will allow you to choose the folder. 
 
 ```
 work.dir<-getwd() ### this command stores the location of the folder where cytoFlagR and related files are stored
@@ -75,10 +77,12 @@ work.dir<-getwd() ### this command stores the location of the folder where cytoF
 data.dir<-rstudioapi::selectDirectory(caption = "Select FCS file folder", label = "Select", 
                                       path = getActiveProject()) 
 ### FCS information file
+### change the name of 'fcs_file_info.csv' to match your FCS information file name 
 fcs.info<-data.frame(readr::read_delim(file.path(data.dir,"fcs_file_info.csv")))
 
 ### marker and fluorophore/metal tag information file
-marker_tbl<-data.frame(readr::read_delim(file.path(data.dir,"panel_markers.tsv")))
+### change the name of 'panel_markers.csv' to match your marker panel file name 
+marker_tbl<-data.frame(readr::read_delim(file.path(data.dir,"panel_markers.csv")))
 ```
 <hr>
 
