@@ -201,9 +201,9 @@ write_density_plot_per_marker(marker_list = markers_1, df = ffdf, batch_list = b
 
 <hr>
 
-In the `editMarkerTable` function below, marker threshold values can be updated and saved based on user discretion. This function will launch an interface to update your marker thresholds and save them. 
+The 'editMarkerTable' function will open an interface displaying your current marker thresholds. You can either change those thresholds (by clicking on the specific number in the 'cutoff' column and editing it) or you can keep them as is.
 
-Alternatively, if you are satisfied with the current marker thresholds, please launch this app and download the existing marker thresholds to use for the subsequent steps of cytoFlagR.
+Once you’ve finalized the thresholds you want to use, click “Download new cutoffs” at the bottom of the screen and save the file for future use.
 
 ```
 ### launch interface to update your marker thresholds
