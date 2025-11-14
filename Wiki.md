@@ -11,11 +11,11 @@ This marker panel file should be a TSV, TXT, or CSV file (called `panel_markers.
 
 2. Metal/fluorophore names [Called "PnN"]
 
-Please ensure that the marker and metal/fluorophore names match the ones present in the FCS files. CytoFlagR will not be able to detect them before transformation if they do not match. 
+Please ensure that the marker and metal/fluorophore names match the ones present in the FCS files. CytoFlagR will not be able to detect them before transformation if they do not match. If your marker and fluorophore/metal names are switched, consider installing the [cytutils R package](https://github.com/ismms-himc/cytutils) to rename them in your FCS files before transformation with cytoFlagR.
 
-If your marker and fluorophore/metal names are switched, you may install and use the [cytutils R package](https://github.com/ismms-himc/cytutils) to rename them in your FCS files before transformation with cytoFlagR.
+Finally, you may want to include an additional, optional column called "status". This column should be used to specify if each marker is used for "functional" or "phenotype" purposes. 
 
-
+ 
 Example marker panel file: 
 <p style="text-indent: 40px;">
 <img width="133" height="203" alt="image" src="https://github.com/user-attachments/assets/5dea9acf-a731-4730-b0bf-efc270ffee97" />
@@ -370,6 +370,8 @@ generate_ranked_flagged_hmap(emd_df = emdf, iqr_df = iqrdf, batch_list = batches
 # Step 5: Unsupervised Clustering-Based Assessment
 
 CytoFlagR evaluates cell populations determined by unsupervised clustering of control samples across all batches and selected markers to check for technical variations that can potentially impact these clusters.
+
+Specifically, the [FlowSOM](https://onlinelibrary.wiley.com/doi/10.1002/cyto.a.22625) algorithm is used for clustering. 
 
 ```
 ### generate unique clusters using FlowSOM
