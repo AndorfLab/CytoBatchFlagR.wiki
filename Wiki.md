@@ -219,7 +219,7 @@ Please note, this process takes even longer to run than the UMAPs do. You may wa
 
 ```
 ### launch the interface to choose a reference marker
-ref_marker<-referenceMarkerSelection(marker_tbl, column_name = marker_col)
+ref_marker<-referenceMarkerSelection(marker_tbl, column_name = "PnS")
 
 ### plot and save the dot plots as pdf
 draw_biaxial_dotplots(df = ffdf, ref_marker = ref_marker, marker_list = markers_1, 
