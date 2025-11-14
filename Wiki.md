@@ -375,7 +375,7 @@ CytoFlagR evaluates cell populations determined by unsupervised clustering of co
 ### generate unique clusters using FlowSOM
 
 ### get the phenotype/lineage markers used for clustering. Launch the app, select markers for clustering, save and close the app
-pheno_markers<-selectMarkerList(marker_tbl, column_name = marker_col)
+pheno_markers<-selectMarkerList(marker_tbl, column_name = "PnS")
 
 ### OR use this if your marker table specifies phenotypic markers
 pheno_markers<-marker_tbl[(marker_tbl$status=="phenotype"),"PnS"]
