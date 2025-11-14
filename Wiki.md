@@ -424,8 +424,7 @@ Finally, a UMAP of clusters colored by batch is generated as an additional visua
 colr_batch<-batchColours[1:length(batches)]
 #### axis size, plot width, and plot height are customizable
 proportion_of_batches_per_cluster(cluster_df = filter_df, cell_cluster_vector = cell_cluster_vector, 
-                                  batch_list = batches, batch_colours = batchColours, 
-                                  meta_cluster_num = meta_cluster_num, seed = seed, 
+                                  batch_list = batches, batch_colours = batchColours, seed = seed, 
                                   output_dir = output.dir, width = 2000, height = 1900, 
                                   axis_size = 12)
 
@@ -433,7 +432,6 @@ proportion_of_batches_per_cluster(cluster_df = filter_df, cell_cluster_vector = 
 batch_props<-proportion_of_batches_per_cluster_table(cluster_df = filter_df, 
                                                      cell_cluster_vector = cell_cluster_vector, 
                                                      batch_list = batches, 
-                                                     meta_cluster_num = meta_cluster_num, 
                                                      seed = seed, output_dir = output.dir)
 
 ### boxplots of proportion of batches in each cluster across all control samples
@@ -443,13 +441,13 @@ proportion_of_batches_across_control_samples(cluster_df = filter_df,
                                              batch_props_df = batch_props, batch_list = batches, 
                                              control_list = controls, batch_colours = batchColours, 
                                              output_dir = output.dir, 
-                                             meta_cluster_num = meta_cluster_num, seed = seed,
+                                             seed = seed,
                                              axis_size = 12, width = 3800, height = 5800)
 
 ### UMAP of clusters coloured by batch
 #### axis size, plot width, and plot height are customizable
 generate_cluster_UMAP(df = filter_df, marker_list = pheno_markers, batch_list = batches, 
-                      batch_colours = batchColours, seed = seed, meta_cluster_num = meta_cluster_num, 
+                      batch_colours = batchColours, seed = seed, 
                       output_dir = output.dir, axis_size = 15, width = 5, height = 5)
 ```
 
