@@ -33,3 +33,5 @@ generate_ranked_flagged_hmap_all(emd_df = emdf,
                                  min_marker_effect = 0) 
 
 ```
+
+All finished! The outputted metrics and figures should provide you with a comprehensive assessment of your dataset. Now you can determine the right solution to correct for these potential batch effects. It may be best to exclude potential problematic batches or markers altogether from your downstream analysis. Alternatively, you can apply a suitable batch normalization algorithm to your data.
