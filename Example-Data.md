@@ -1,0 +1,1 @@
+The current functions and parameters in this Wiki and the corresponding R markdown file are set to run with the example spectral data. If using your own data, please remember to change parameters as necessary. 
