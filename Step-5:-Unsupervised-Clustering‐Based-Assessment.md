@@ -1,6 +1,4 @@
 
-# Step 5: Unsupervised Clustering-Based Assessment
-
 The final assessment is a clustering-based assessment of the dataset. This can be used to check if problematic batches impact downstream cell clusters.
 
 ***
