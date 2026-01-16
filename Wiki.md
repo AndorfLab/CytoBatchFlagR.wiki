@@ -51,408 +51,1010 @@ Example folder structure:
 <img width="383" height="260" alt="image" src="https://github.com/user-attachments/assets/9c0d9f65-0b1b-43c1-8e9c-e7cc06175f8b" />
 
 
-# Prepare Example Data
+# Example Data
 
-In this example, the CytoNorm dataset [(Van Gassen et al. 2020)](https://doi.org/10.1002/cyto.a.23904) is used. This is a mass cytometry dataset with 10 batches and 4 control samples (two unstimulated and two IFNa-LPS stimulated controls). Please download the FCS files from FlowRepository ([FR-FCM-Z247](http://flowrepository.org/id/FR-FCM-Z247)).
+# Installing and Loading Dependencies
 
+Before running this tool, please ensure that all required R packages are installed and available in your environment.
 
-First, load all required functions to use CytoBatchFlagR. Make sure they are within your `CytoBatchFlagR` folder. These functions are required for CytoBatchFlagR to run on your data.
+```{r Install required CRAN packages}
+
+# Load this function to check for missing packages and install them
+source("package_installer.R")
+
+# Packages needed
+requiredPackages <- c("dplyr","scales","tidyr","reshape2","readr",
+                    "matrixStats","readxl","ggplot2","ggpubr",
+                    "ggridges","MASS","RColorBrewer","cowplot",
+                    "ggrepel","emdist","circlize","gridExtra","stats",
+                    "LaplacesDemon","pheatmap","umap","progress","crayon",
+                    "patchwork","ggpmisc","viridis","tidyverse","shiny",
+                    "shinyjs","DT","bslib","shinyjs","cluster","rstudioapi",
+                    "grid","shinycssloaders","shinyWidgets")
+# Install
+package_installer(requiredPackages)
+
+# Check if the packages can be loaded
+lapply(requiredPackages, require, character.only = TRUE)
 
 ```
-source("cytoFlagR_R_functions.R")
 
+If you haven't done so already, install Bioconductor Manager.
+
+```{r Optional: install BioConductor package manager}
+
+# From Bioconductor, install Bioconductor Manager (BiocManager) and then install Bioconductor packages ("https://www.bioconductor.org/install/")
+
+checkBiocManager_install()
+
+```
+
+Next, install the Bioconductor packages.
+
+```{r Install required BioConductor packages}
+
+# Packages needed
+required_BioconductorPackages<-c("flowCore","FlowSOM","ComplexHeatmap","limma","ConsensusClusterPlus")
+
+# Install
+BioC_package_installer(required_BioconductorPackages)
+
+# Check if the packages can be loaded
+lapply(required_BioconductorPackages, require, character.only = TRUE)
+
+```
+
+Once packages are installed, load the libraries into R.
+
+```{r Load all packages}
+
+suppressPackageStartupMessages(library(dplyr))
+suppressPackageStartupMessages(library(scales))
+suppressPackageStartupMessages(library(tidyr))
+suppressPackageStartupMessages(library(reshape2))
+suppressPackageStartupMessages(library(readxl))
+suppressPackageStartupMessages(library(readr))
+suppressPackageStartupMessages(library(matrixStats))
+suppressPackageStartupMessages(library(ggplot2))
+suppressPackageStartupMessages(library(ggpubr))
+suppressPackageStartupMessages(library(ggridges))
+suppressPackageStartupMessages(library(MASS))
+suppressPackageStartupMessages(library(RColorBrewer))
+suppressPackageStartupMessages(library(cowplot))
+suppressPackageStartupMessages(library(limma))
+suppressPackageStartupMessages(library(ggrepel))
+suppressPackageStartupMessages(library(emdist))
+suppressPackageStartupMessages(library(circlize))
+suppressPackageStartupMessages(library(gridExtra))
+suppressPackageStartupMessages(library(LaplacesDemon))
+suppressPackageStartupMessages(library(tidyverse))
+suppressPackageStartupMessages(library(ComplexHeatmap))
+suppressPackageStartupMessages(library(flowCore))
+suppressPackageStartupMessages(library(FlowSOM))
+suppressPackageStartupMessages(library(ConsensusClusterPlus))
+suppressPackageStartupMessages(library(pheatmap))
+suppressPackageStartupMessages(library(umap))
+suppressPackageStartupMessages(library(stats))
+suppressPackageStartupMessages(library(progress))
+suppressPackageStartupMessages(library(crayon))
+suppressPackageStartupMessages(library(cluster))
+suppressPackageStartupMessages(library(patchwork))
+suppressPackageStartupMessages(library(ggpmisc))
+suppressPackageStartupMessages(library(viridis))
+suppressPackageStartupMessages(library(shiny))
+suppressPackageStartupMessages(library(shinyjs))
+suppressPackageStartupMessages(library(shinyWidgets))
+suppressPackageStartupMessages(library(shinycssloaders))
+suppressPackageStartupMessages(library(bslib))
+suppressPackageStartupMessages(library(DT))
+suppressPackageStartupMessages(library(rstudioapi))
+suppressPackageStartupMessages(library(grid))
+
+```
+
+Save the following R files that contain the CytoBatchFlagR functions in the **same folder** where this RMD file exists.              
+
+Using *source()* allows you to read in the R functions that make up CytoBatchFlagR.
+
+```{r CytoBatchFlagR functions: make sure you use the file path to where these files are stored}
+
+# You may have to set the path that contains this Rmd file and the R files below. Example: 
+# setwd("C:/your/path/here/CytoBatchFlagR")
+
+source("CytoBatchFlagR_functions.R")
 source("auto_threshold_func.R")
-
 source("auto_threshold_func_cytof.R")
-
 source("editMarkerTable.R")
-
 source("generate_marker_expression_densities.R")
-
 source("selectMarkerList.R")
-
 source("referenceMarkerSelection.R")
-```
-<hr>
-
-Next, select the folder that contains all the FCS files, the marker panel file, and the FCS information file. The following code will display a pop-up that will allow you to choose the folder. 
 
 ```
-work.dir<-getwd() ### this command stores the location of the folder where CytoBatchFlagR and related files are stored
-### folder where all FCS files, marker information file, and FCS meta-data file exist
-data.dir<-rstudioapi::selectDirectory(caption = "Select FCS file folder", label = "Select", 
-                                      path = getActiveProject()) 
-### FCS information file
-### change the name of 'fcs_file_info.csv' to match your FCS information file name 
-fcs.info<-data.frame(readr::read_delim(file.path(data.dir,"fcs_file_info.csv")))
-
-### marker and fluorophore/metal tag information file
-### change the name of 'panel_markers.csv' to match your marker panel file name 
-marker_tbl<-data.frame(readr::read_delim(file.path(data.dir,"panel_markers.csv")))
-```
-<hr>
-
-Now, create an output folder to store CytoBatchFlagR's outputs. An example of what the created output folder would be named as is 'output_25.05.15_173512', which includes the *date_time* when the folder was created.
-
-After the directory is created, extract the list of markers and fluorophore/metal tags from your marker table. 
-
-```
-### this command creates the output folder where CytoBatchFlagR is located.  
-output.dir<-file.path(paste0("output_",format(Sys.time(), "%Y.%m.%d_%H%M%S")))
-dir.create(output.dir,recursive = TRUE, showWarnings = FALSE) ### this is the folder where your outputs
-
-### store the list of your metal tags or fluorophore names used along with the list of your marker names
-tag_list<-marker_tbl[,"PnN"]
-markers<-marker_tbl[,"PnS"]
-```
-
 
 # Step 1: Pre-processing and Visual Assessment of the Data
 
-First, select an appropriate cofactor to transform your FCS files using an `arcsinh` transformation. The specified cofactor is dependent on your data.
+This step walks the user through reading in their data, transforming control samples (FCS files), and creating various plots (a MDS, UMAP, and bar plot) for initial data analysis.
 
-Cofactors commonly used in the field are:
+***
 
-1. Mass Cytometry (CyTOF) datasets: 5 (some older publications also use 8 or 15)
+First, select the folder that contains the FCS files, FCS metadata file, and marker information file. Make sure this folder is unzipped.
 
-2. Conventional Flow Cytometry datasets: 150
+For more information about the format these files should be in, please go to the beginning of this Wiki: https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#required-input-files
 
-3. Spectral Flow Cytometry datasets: 6000
+```{r Set directory to read files}
 
-Once a cofactor is chosen, a transformed data frame with batch and control sample information is created with the function below.
+# Folder where CytoBatchFlagR and related files are stored
+work.dir <- getwd() 
 
-```
-### transformation cofactor. Set your own according to data type here:
-
-cf<-5 
-
-### create a transformed dataframe of all FCS files
-
-ffdf<-create_transformed_dataframe(cf = cf, fcs_info = fcs.info, tag_list = tag_list, 
-                                   marker_list = markers, marker_tbl = marker_tbl, 
-                                   tag_colm = "PnN", marker_colm = "PnS", 
-                                   output_dir = output.dir, file_dir = data.dir)
-```
-
-<hr>
-Next, there is a preliminary visual inspection of the data. These initial output visualizations include:
-
-1. A barplot for the number of cells per control sample to check for variations in cell number 
-
-2. A Multi-Dimensional Scaling (MDS) plot to check for batches that are separated
-
-3. A Uniform manifold approximation and projection (UMAP) plot of cells in the control samples, colored by batch to check for uneven batch mixing
-
-You can set your own axis label size, as well as plot width and height, for all the plots CytoBatchFlagR generates. 
-
-Generating the UMAP plot may be time-consuming, please be patient. 
+# Folder where all FCS files, marker information file, and FCS metadata file are stored
+data.dir <- rstudioapi::selectDirectory(caption = "Select FCS file folder", 
+                                      label = "Select", 
+                                      path = getActiveProject()) 
 
 ```
-controls<-as.character(unique(fcs.info$control)) ### you may input your own character list if you want the names to be ordered. For example: controls<-as.character("control_1","control_2","control_3")
 
-batches<-as.character(unique(fcs.info$batch)) ### you may input your own character list if you want the names to be ordered. For example: batches<-as.character("batch_1","batch_2",...,"batch_10")
+Load in the FCS metadata file and marker information file.
 
-sample_ids<-as.character(unique(fcs.info$sample_id))
+```{r Load fcs metadata file, marker information file}
 
-###~ number of cells per sample ~###
-### axis size, plot width, and plot height are customizable
-generate_number_of_cells_plot(df = ffdf, batch_colm = "batch", control_colm = "control", 
-                              batch_list = batches, control_list = controls, output_dir = output.dir, 
-                              axis_size = 20, width = 22.5, height = 14.6)
+# Read FCS metadata/information file
+fcs.info <- data.frame(readr::read_delim(file.path(data.dir,"fcs_file_info.csv"))) 
 
-###~ MDS plot across samples ~###
-### axis size, plot width, and plot height are customizable
-generate_MDS_plot(df = ffdf, batch_colm = "batch", control_colm = "control", 
-                  marker_list = markers,sample_colours = sample_colours, output_dir = output.dir, 
-                  axis_size = 15, width = 6.2, height = 6)
+# Read the marker and fluorophore/metal tag information file
+marker_tbl <- data.frame(readr::read_delim(file.path(data.dir, "panel_markers.csv" ))) 
+# Replace "-" with "."
+marker_tbl$PnS <- gsub("-", ".", marker_tbl$PnS)
 
-###~ UMAP of controls annotated with batch colours ~###
-### axis size, plot width, and plot height are customizable
-generate_UMAP(df = ffdf, batch_colm = "batch", control_colm = "control", 
-              marker_list = markers, batch_list = batches, control_list = controls, 
-              sample_ids = sample_ids, batch_colours = batchColours, output_dir = output.dir, 
-              axis_size = 11, width = 5, height = 5)
+# Store the tag and marker lists, as well as their column names
+tag_list <- marker_tbl[,"PnN"]
+markers <- marker_tbl[,"PnS"]
+
+# Replace "-" with "."
+markers <- gsub("-", ".", markers)
 
 ```
-<hr>
 
-The next part of the code concerns the IQR-based assessments. Marker expression distributions across batches for every control are divided into negative and positive populations using a threshold value. This is generated automatically by CytoBatchFlagR. Marker expression density plots are generated for each marker with automated thresholds. 
+Next, set the output directory. All outputted files and plots will go here. If using the code below, this directory will be made within the same directory this Rmd file is currently located.
 
-In the code below, change dataset_type to "flow" if using spectral or conventional flow data.
+```{r Set up output directory}
 
-```
-### Use this to interface to deselect markers you don't want to evaluate and save the rest to calculate marker thresholds:
-markers_1<-selectMarkerList(marker_tbl, column_name = "PnS")
+# Name of output directory - it will include the date/time this line is run
+output.dir <- file.path(paste0("output_", format(Sys.time(), "%Y.%m.%d_%H%M%S")))
 
-#### dataset type: change to "flow" if using spectral or conventional flow data
-#### you may set subsample = "yes" if you want to use a subsampled version of your data to calculate these thresholds
-auto_cutoffs<-data.frame(automated_threshold_DF(df = ffdf, markers = markers_1, 
-                                                control_list = controls, batch_list = batches, 
-                                                batch_colm = "batch", subsample = "no", 
-                                                dataset_type = "mass",output_dir = output.dir))
-
-### plot and save marker expression densities to pdf
-write_density_plot_per_marker(marker_list = markers_1, df = ffdf, batch_list = batches, 
-                              control_list = controls, auto_cutoffs = auto_cutoffs, 
-                              batch_colm = "batch", control_colm = "control", 
-                              output_dir = output.dir, wd = 12, ht = 11, axis_size = 14,
-                                        file_name = "panel_marker_expression_densities")
-```
-
-<hr>
-
-The 'editMarkerTable' function will open an interface displaying your current marker thresholds. You can either change those thresholds (by clicking on the specific number in the 'cutoff' column and editing it) or you can keep them as is.
-
-Once you’ve finalized the thresholds you want to use, click “Download new cutoffs” at the bottom of the screen and save the file for future use.
+# This is the folder where your outputs are stored
+dir.create(output.dir, recursive = TRUE, showWarnings = FALSE) 
 
 ```
-### launch interface to update your marker thresholds
-### Change automated marker threshold values, close the app after downloading file
 
+Here, you should transform the data if you haven't already done so. This tool contains a function for the data to be transformed with an arcsinh function.
+
+For the arcsinh transformation, you must set a cofactor. Cofactors commonly used in the field are:
+  - Mass Cytometry (CyTOF) datasets: 5 
+- Conventional Flow Cytometry datasets: 150
+- Spectral Flow Cytometry datasets: 6000
+
+```{r Set up transformation type and transform data in FCS files, echo=FALSE}
+
+# Create a transformed dataframe of all FCS files
+transformation_class <- "arcsinh" 
+
+# Set a cofactor for arcsinh transformation
+cf <- 6000
+
+# Transform
+ffdf <- create_transformed_dataframe_function(transformation_class = transformation_class, 
+                                              cf = cf, 
+                                              fcs_info = fcs.info, 
+                                              tag_list = tag_list, 
+                                              marker_list = markers, 
+                                              marker_tbl = marker_tbl,
+                                              tag_colm = "PnN", 
+                                              marker_colm = "PnS",
+                                              output_dir = output.dir, 
+                                              file_dir = data.dir)
+
+```
+
+Set the names of the controls, batches, and sample IDs. If this is in the uploaded FCS information file, you can read that in with the code below. 
+
+```{r names}
+# Control names
+controls <- as.character(unique(fcs.info$control)) 
+
+# Batch names
+batches <- as.character(unique(fcs.info$batch)) 
+
+# Sample ID names
+sample_ids <- as.character(unique(fcs.info$sample_id))
+
+```
+
+Now, plots can be created as an initial visual assessment of the data. 
+
+The code below will create 3 plots:
+- Plot 1 shows the number of cells per sample
+- Plot 2 is an MDS plot
+- Plot 3 is an UMAP plot
+
+```{r Primary visual assessments}
+
+# Plot 1: number of cells per sample
+# Axis size, plot width, and plot height are customizable
+generate_number_of_cells_plot(df = ffdf, 
+                              batch_colm = "batch", 
+                              control_colm = "control", 
+                              batch_list = batches, 
+                              control_list = controls, 
+                              output_dir = output.dir, 
+                              axis_size = 20, 
+                              width = 11.5, 
+                              height = 8)
+
+# Plot 2: MDS plot across samples 
+# Axis size, plot width, and plot height are customizable
+generate_MDS_plot(df = ffdf, 
+                  batch_colm = "batch", 
+                  control_colm = "control",
+                  marker_list = markers, 
+                  sample_colours = sample_colours, 
+                  output_dir = output.dir, 
+                  axis_size = 24, 
+                  width = 12, 
+                  height = 12)
+
+# Plot 3: UMAP of controls annotated by batch colors
+# Axis size, plot width, and plot height are customizable
+generate_UMAP(df = ffdf, 
+              batch_colm = "batch", 
+              control_colm = "control", 
+              marker_list = markers, 
+              batch_list = batches, 
+              control_list = controls, 
+              sample_ids = sample_ids, 
+              batch_colours = batchColours, 
+              output_dir = output.dir, 
+              axis_size = 24, 
+              width = 12, 
+              height = 12)
+
+```
+
+Finally, select the markers you want to use for the IQR-based and EMD-based assessments. Once the markers are selected, click 'Done'.
+
+```{r select markers}
+
+# Use this interface to select markers you want to use for the IQR-based assessment
+markers_1 <- selectMarkerList(marker_tbl, 
+                              column_name = "PnS")
+
+
+```
+
+# Step 2: Interquartile Range (IQR)-Based Assessment
+
+The IQR-based assessment analyzes each marker in each control sample for the negative and positive populations, as well as the percent of positive cells.
+
+***
+
+First, the tool generates automated marker thresholds for each marker in the dataset. These thresholds split the data into positive and negative groups.
+
+Make sure you set: 
+- dataset_type = "flow" for spectral or conventional flow cytometry datasets
+- dataset_type = "mass" for mass cytometry (CyTOF) datasets
+
+Depending on how large your data is, this process could take a long time to run. You may want to subsample cells by setting subsample = "yes" and specifying the number of cells by setting num. 
+
+```{r Automated Marker Threshold Calculation}
+
+# Dataset type: use "flow" if using spectral or conventional flow data
+# Alternatively, use "mass" for CyTOF data
+# Subsample: change to "yes" if you want CytoBatchFlagR to subsample your data to calculate the marker thresholds
+# If you set subsample = "yes", the seed and number of cells per batch to downsample to (num) should also be set
+auto_cutoffs <- data.frame(automated_threshold_DF(df = ffdf, 
+                                                  markers = markers_1,
+                                                  control_list = controls, 
+                                                  batch_list = batches,
+                                                  batch_colm = "batch", 
+                                                  subsample = "no", 
+                                                  seed = 350,
+                                                  num = 20000,
+                                                  dataset_type = "flow",
+                                                  output_dir = output.dir))
+
+```
+
+Next, density plots and biaxial plots can be created to visualize the data and help determine if the automated marker thresholds are sufficient or if they should be overriden. 
+
+Prior to making these plots, you may want to downsample your data because it can be time-consuming to use all cells when your dataset is large. 
+
+There are 4 sampling_type options:
+  - "none": No subsampling
+- "overall_min": Take the same number of cells equal to the smallest sample size across all samples
+- "fixed": Take exactly n_cells cells per sample. If a sample has fewer than n_cells, it takes all available cells for that sample
+- "batch_min": For each batch, compute the minimum sample size within that batch. Then for every sample in that batch, take that batch’s minimum count. This equalizes cell counts within each batch.
+
+When sampling_type = "fixed", you must have n_cells set. n_cells should be an integer specifying how many cells to take per sample.
+
+```{r sampling prior to plotting}
+
+# The subsampling done here will be used when making the density and biaxial plots  
+
+# Set sampling type
+# Set as "fixed", "overall_min", "batch_min", or "none" 
+sampling_type <-  "overall_min"  
+
+# This will only be used if "fixed" was chosen for sampling_type
+n_cells <- 15000
+
+# Show original number of rows and columns of the cytometry data
+print(dim(ffdf))
+
+# Subsample data
+ffdf_sampled <- sample_cells(df = ffdf, 
+                             sampling_type = sampling_type, 
+                             n_cells = n_cells)
+
+# Show post-subsampled number of rows and columns of the cytometry data
+print(dim(ffdf_sampled))
+
+```
+
+Now, you can plot the marker expression densities across controls and batches with the automated cutoff shown. This process can be very slow and may take a while to generate density plots, depending on data size.
+
+To further speed up the process, ref_subsampling can be set to "yes", which means the reference will be subsampled. Concurrently, the ref_subsampling_size can be set to a number, specifying number of cells per sample for reference subsampling. The seed can also be set to ensure reproducability. If ref_subsampling = "no", the reference will contain all cells.
+
+Once these plots are outputted, examine the densities to help determine if the automated cutoffs sufficiently split the marker expression values into a negative and positive population. 
+
+```{r Generate marker expression densities with automated marker cutoffs}
+
+# Plot and save densities to pdf
+# Axis size, plot width, plot height, output file name, and seed are customizable
+write_density_plot_per_marker(marker_list = markers_1, 
+                              df = ffdf_sampled, 
+                              batch_list = batches,
+                              control_list = controls, 
+                              auto_cutoffs = auto_cutoffs,
+                              batch_colm = "batch", 
+                              control_colm = "control",
+                              output_dir = output.dir, 
+                              wd = 11, 
+                              ht = 10, 
+                              axis_size = 14,
+                              file_name = "marker_expression_densities_original_cutoffs",
+                              ref_subsampling = "yes", 
+                              samps = sample_ids, 
+                              ref_subsampling_size = 20000,
+                              seed = 350)
+
+```
+
+Based on your assessment of the data, you may want to edit some marker threshold values.
+
+You can run the function below to optionally edit and update marker thresholds. Make sure you close the app after downloading a file with the new, edited threshold values.
+
+```{r Change automated marker cutoff values and save table, close the app after downloading file}
+
+# Launch interface to update your marker thresholds
 editMarkerTable(auto_cutoffs)
-```
-<hr>
 
-Next, you can generate biaxial dotplots of marker densities against a reference marker with automated thresholds. You can choose a marker from your marker list using `referenceMarkerSelection` to plot this against other markers in the biaxial density plots of marker expression. 
-
-Please note, this process takes even longer to run than the UMAPs do. You may want to skip it or generate these plots after the other steps of CytoBatchFlagR. 
-
-```
-### launch the interface to choose a reference marker
-ref_marker<-referenceMarkerSelection(marker_tbl, column_name = "PnS")
-
-### plot and save the dot plots as pdf
-draw_biaxial_dotplots(df = ffdf, ref_marker = ref_marker, marker_list = markers_1, 
-                      control_list = controls, batch_list = batches, 
-                      samps = sample_ids, auto_cutoffs = updated_auto_cutoffs, 
-                      wd = 15, ht = 20, axis_size = 25, output_dir = output.dir)
-```
-
-
-# Step 2: Interquartile Range (IQR)-Based Assessment 
-
-In Step 2, the automated marker thresholds are used to get the negative populations, positive populations, and percent positive cells of all markers and all controls. The MFI values for negative and positive populations are calculated along with the percent of positive cells, which are used by CytoBatchFlagR for the IQR-based assessments.
-
-```
-### MFIs of negative population
-nMFIdf<-data.frame(neg_mfi_df_all(df = ffdf, markers = markers_1, cutf = updated_auto_cutoffs, 
-                                  sample_col_name = control_col, batch_col_name = batch_col, 
-                                  min_cells = TRUE))
-### MFIs of positive population
-pMFIdf<-data.frame(pos_mfi_df_all(df = ffdf, markers = markers_1, cutf = updated_auto_cutoffs, 
-                                  sample_col_name = control_col, batch_col_name = batch_col, 
-                                  min_cells = TRUE))
-### percent of positive cells
-posdf<-data.frame(percent_pos_df_all(df = ffdf, markers = markers_1, cutf = updated_auto_cutoffs, 
-                                     ctrls = controls, sample_col_name = control_col, 
-                                     batch_col_name = batch_col))
-```
-<hr>
-
-Problematic batches present within each control sample for every marker are flagged for each of the three IQR based metrics (-MFI, +MFI, and %pos). Batches flagged in the -MFI, +MFI, and %pos metric are visualized for every marker across all control samples. They are visualized as boxplots.
-
-```
-### dataframe with IQR metric flags saved as a csv file
-iqrdf<-iqr_dataframe(neg_df = nMFIdf,pos_df = pMFIdf, percent_pos_df = posdf, 
-                       markers = markers_1, sample_col_name = control_col, 
-                     batch_col_name = batch_col, output_dir = output.dir)
-
-### optional: you can change the names of controls to 1, 2, 3, 4, etc.
-control_labels<-as.character(seq(1,length(controls)))
-names(control_labels)<-controls ### assign control sample name to labels
-
-### if using different labels for controls, use ctrl_labs = control_labels, 
-### else use ctrl_labs = controls while generating IQR boxplots below:
-
-###~~ Generate boxplot of flagged batches for each marker (variable axes) ~~###
-
-###~ boxplots with flags for -MFI metric ~###
-generate_IQR_metric_boxplots(iqr.plt = iqrdf, type = "-MFI", markers = markers_1, 
-                             ctrl_labs = controls, colours = batchColours, 
-                             batch_list = batches, control_list = controls, output_dir = output.dir, 
-                             width = 11, height = 10)
-
-###~ boxplots with flags for +MFI metric ~###
-generate_IQR_metric_boxplots(iqr.plt = iqrdf, type = "+MFI", markers = markers_1, 
-                             ctrl_labs = controls, colours = batchColours, 
-                             batch_list = batches, control_list = controls, output_dir = output.dir, 
-                             width = 11, height = 10)
-
-###~ boxplots with flags for %pos metric ~###
-generate_IQR_metric_boxplots(iqr.plt = iqrdf, type = "%pos", markers = markers_1, 
-                             ctrl_labs = controls, colours = batchColours, 
-                             batch_list = batches, control_list = controls, output_dir = output.dir, 
-                             width = 11, height = 10)
-
-
-###~~ Generate boxplot of flagged batches for each marker (fixed axes) ~~###
-
-###~ boxplots with flags for -MFI metric ~###
-generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf, type = "-MFI", markers = markers_1, 
-                                   ctrl_labs = controls,colours = batchColours, 
-                                   batch_list = batches, control_list = controls, 
-                                   output_dir = output.dir, width = 11, height = 10)
-
-###~ boxplots with flags for +MFI metric ~###
-generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf, type = "+MFI", markers = markers_1, 
-                                   ctrl_labs = controls,colours = batchColours, 
-                                   batch_list = batches, control_list = controls, 
-                                   output_dir = output.dir, width = 11, height = 10)
-
-###~ boxplots with flags for %pos metric ~###
-generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf, type = "%pos", markers = markers_1, 
-                                   ctrl_labs = controls,colours = batchColours, 
-                                   batch_list = batches, control_list = controls, 
-                                   output_dir = output.dir, width = 11, height = 10)
+# After downloading the file, the new cutoffs are saved and assigned as updated_auto_cutoffs.
 
 ```
 
+If you want to further examine the new automated cutoffs, you can optionally choose to re-plot marker expression densities across controls and batches with the new automated cutoffs.
+
+```{r OPTIONAL: Re-plot marker expression densities with new marker cutoff values}
+
+# Axis size, plot width, and plot height are customizable
+write_density_plot_per_marker(marker_list = markers_1, 
+                              df = ffdf_sampled, 
+                              batch_list = batches, 
+                              control_list = controls, 
+                              auto_cutoffs = updated_auto_cutoffs, 
+                              batch_colm = "batch", 
+                              control_colm = "control", 
+                              output_dir = output.dir, 
+                              wd = 11, 
+                              ht = 10, 
+                              axis_size = 14, 
+                              file_name = "marker_expression_densities_updated_cutoffs", 
+                              ref_subsampling = "yes", 
+                              samps = sample_ids,
+                              seed = 350)
+
+```
+
+Next, you can generate biaxial dot plots against a reference marker.
+
+This process can be very slow and may take a while to generate plots, depending on data size.
+
+```{r biaxial dot plots of marker densities against a reference marker}
+
+# Choose a reference marker using the pop-up interface
+ref_marker <- referenceMarkerSelection(marker_tbl, 
+                                       column_name = "PnS")
+
+# Pick a sampling_type for the biaxial plots: "overall_min" or "batch_min"
+# "overall_min": pick the minimum number of cells of any file as sampling size (quicker plot)
+# "batch_min": the minimum number of cells of a file in a batch as sample size (very slow) 
+# Axis size, plot width, and plot height are customizable
+draw_biaxial_dotplots(df = ffdf_sampled, 
+                      ref_marker = ref_marker, 
+                      marker_list = markers_1, 
+                      control_list = controls, 
+                      batch_list = batches, 
+                      batch_col_name = "batch", 
+                      control_col_name = "control", 
+                      samps = sample_ids, 
+                      auto_cutoffs = updated_auto_cutoffs, 
+                      wd = 12, 
+                      ht = 11, 
+                      axis_size = 18, 
+                      output_dir = output.dir)
+
+```
+
+Using the thresholds, get the negative population (-MFI), positive population (+MFI), and percent positive (%pos) cells for all markers and controls.
+
+```{r Get negative populations, positive populations, and percent positive cells of all markers and all controls}
+
+# -MFI
+nMFIdf <- data.frame(neg_mfi_df_all(df = ffdf, 
+                                    markers = markers_1, 
+                                    cutf = updated_auto_cutoffs, 
+                                    sample_col_name = "control", 
+                                    batch_col_name = "batch", 
+                                    min_cells = TRUE))
+
+# +MFI
+pMFIdf <- data.frame(pos_mfi_df_all(df = ffdf, 
+                                    markers = markers_1, 
+                                    cutf = updated_auto_cutoffs, 
+                                    sample_col_name = "control", 
+                                    batch_col_name = "batch", 
+                                    min_cells = TRUE))
+
+# %pos
+posdf <- data.frame(percent_pos_df_all(df = ffdf, 
+                                       markers = markers_1, 
+                                       cutf = updated_auto_cutoffs, 
+                                       sample_col_name = "control", 
+                                       batch_col_name = "batch"))
+```
+
+Now, you can generate a dataframe that contains flags generated from all 3 IQR metrics above (-MFI, +MFI, and %pos).
+
+```{r Generate flags of IQR assessment metrics to find problem batches and markers}
+iqrdf <- iqr_dataframe(neg_df = nMFIdf, 
+                       pos_df = pMFIdf, 
+                       percent_pos_df = posdf, 
+                       markers = markers_1, 
+                       sample_col_name = "control", 
+                       batch_col_name = "batch", 
+                       output_dir = output.dir)
+
+# Optional: you can change the names of controls to 1, 2, 3, 4, etc.
+control_labels <- as.character(seq(1,length(controls)))
+
+# Assign control sample name to labels
+names(control_labels) <- controls
+
+```
+
+The resulting data can be visualized. The flags generated by the IQR-based metrics are shown in a boxplot. These flags are marked with the name of that batch next to the flagged point. In contrast, a point without a label indicates it was not flagged.
+
+The boxplots below have free axes, meaning the axes will change with each boxplot depending on the underlying data. 
+
+Seed can be set to ensure the jitter pattern (offset location of the points) in the plot is the same each time. If you want the jitter to be random each time you run the function, set seed = NULL.
+
+```{r Generate boxplot of flagged batches for each marker (variable axes)}
+
+# If using different labels for controls, use ctrl_labs = control_labels, 
+# Otherwise, use ctrl_labs = controls while generating the IQR boxplots below
+
+# Plot width, plot height, and seed are customizable
+
+# -MFI
+# Boxplots with flags 
+generate_IQR_metric_boxplots(iqr.plt = iqrdf, 
+                             type = "-MFI", 
+                             markers = markers_1,
+                             ctrl_labs = controls, 
+                             colours = batchColours, 
+                             batch_list = batches, 
+                             control_list = controls, 
+                             output_dir = output.dir, 
+                             width = 11, 
+                             height = 10,
+                             seed = 350)
+
+# +MFI
+# Boxplots with flags
+generate_IQR_metric_boxplots(iqr.plt = iqrdf, 
+                             type = "+MFI", 
+                             markers = markers_1, 
+                             ctrl_labs = controls, 
+                             colours = batchColours,
+                             batch_list = batches, 
+                             control_list = controls, 
+                             output_dir = output.dir, 
+                             width = 11, 
+                             height = 10,
+                             seed = 350)
+
+# %pos
+# Boxplots with flags
+generate_IQR_metric_boxplots(iqr.plt = iqrdf, 
+                             type = "%pos", 
+                             markers = markers_1,
+                             ctrl_labs = controls, 
+                             colours = batchColours, 
+                             batch_list = batches, 
+                             control_list = controls, 
+                             output_dir = output.dir, 
+                             width = 11, 
+                             height = 10,
+                             seed = 350)
+
+```
+
+The boxplots below have fixed axes, meaning the axes are set to be the same across all boxplots per metric. This is done to have a standard comparison with the same axes across all the markers.
+
+Seed can be set to ensure the jitter pattern (offset location of the points) in the plot is the same each time. If you want the jitter to be random each time you run the function, set seed = NULL.
+
+```{r Generate boxplot of flagged batches for each marker (fixed axes)}
+
+# If using different labels for controls, use ctrl_labs = control_labels, 
+# Otherwise, use ctrl_labs = controls while generating the IQR boxplots below
+
+# Plot width, plot height, and seed are customizable
+# y_limits can be set at "auto", which sets the minimum and maximum respectively as the minimum and maximum values across controls and markers.
+# Alternatively, these values can be set with c(min, max). For example, c(0, 10) would set the minimum as 0 and the maximum as 10 across all markers for that metric. 
+
+# -MFI
+# Boxplots with flags 
+generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf, 
+                                   type = "-MFI", 
+                                   markers = markers_1, 
+                                   colours = batchColours, 
+                                   control_list = controls, 
+                                   batch_list = batches, 
+                                   output_dir = output.dir, 
+                                   width = 11, 
+                                   height = 10,
+                                   ctrl_labs = controls,
+                                   y_limits = "auto",
+                                   seed = 350)
+
+# +MFI
+# Boxplots with flags 
+generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf, 
+                                   type = "+MFI", 
+                                   markers = markers_1, 
+                                   colours = batchColours, 
+                                   control_list = controls, 
+                                   batch_list = batches, 
+                                   output_dir = output.dir, 
+                                   width = 11, 
+                                   height = 10,
+                                   ctrl_labs = controls,
+                                   y_limits = "auto",
+                                   seed = 350)
+
+# %pos
+# Boxplots with flags 
+generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf, 
+                                   type = "%pos", 
+                                   markers = markers_1, 
+                                   colours = batchColours, 
+                                   control_list = controls, 
+                                   batch_list = batches, 
+                                   output_dir = output.dir, 
+                                   width = 11, 
+                                   height = 10, 
+                                   ctrl_labs = controls,
+                                   y_limits = "auto",
+                                   seed = 350)
+
+```
+
+Lastly, you may want to remove some objects that are loaded into R to save space before moving on to the next step.
+
+```{r remove objects}
+
+rm(unimodal_and_bimodal_markers)
+rm(auto_cutoffs)
+rm(updated_auto_cutoffs)
+rm(ffdf_sampled)
+rm(nMFIdf)
+rm(pMFIdf)
+rm(posdf)
+
+```
 
 # Step 3: Earth Mover’s Distance (EMD)-Based Assessment
 
-In this step, the EMD-based assessments use complete marker distributions across batches and controls. For every marker in every control sample, the EMD of pairs of batches are calculated. A pair of batches with a greater EMD measure means they are more dissimilar to each other, while a lower EMD measure indicates more similarity between the distributions.
+The EMD-based assessment uses the EMD equation for pairwise comparisons between every marker in the control samples.
 
+***
 
-```
-### prepare data for EMD calculations, reshape the data to long form
-cdf<-data.frame(reshape_df(df = ffdf, sample_col_name = "control", 
-                           batch_col_name = "batch", markers = markers_1))
+First, the data needs to be prepared prior to calculating the EMD.
 
-### pairwise EMD per marker for each control sample across batches. Default number of cells set at 20,000. Use 'num = ' to set your own number. The recommended value is 20000 cells per file.
-pairwise_EMDs_per_marker<-EMD_list(df = cdf, samps = sample_ids, markers = markers_1, 
-                                   batch_list = batches, control_list = controls, num = 20000)
-```
+```{r prepare data for EMD calculations}
 
-<hr>
-
-The next function creates a heatmap of EMDs of all batch pairs for every marker and control sample, along with the median EMD value for every batch. These median EMDs are ordered and visualized as boxplots. The default threshold is 5, which is recommended for spectral datasets. For mass cytometry datasets, the recommended threshold is 3. Either way, the threshold needs to be defined by user.
-
+cdf <- data.frame(reshape_df(df = ffdf, 
+                             sample_col_name = "control", 
+                             batch_col_name = "batch", 
+                             markers = markers_1))
 
 ```
-### define EMD threshold here:
-emd_threshold<-3
-### pairwise EMD heatmaps
-#### axis size, plot width, and plot height are customizable
-generate_EMD_heatmaps(emds_list = pairwise_EMDs_per_marker, batch_list = batches, 
-                      markers = markers_1, controls = controls, threshold = emd_threshold, 
-                      output_dir = output.dir, axis_size = 18, width = 13, height = 12)
 
-### boxplots of pairwise EMDs ordered by median EMD values
-#### axis size, plot width, and plot height are customizable
-generate_EMD_boxplots(distdf = pairwise_EMDs_per_marker, batch_list = batches, 
-                      markers = markers_1, control_list = controls, batch_colours = batchColours, 
-                      threshold = emd_threshold, output_dir = output.dir, axis_size = 18, 
-                      width = 11.5, height = 10.5)
+Next, get the pairwise EMD between markers for each sample.
 
-### table of EMD metric flags
-emdf<-data.frame(emd_med_vals(em_dists = pairwise_EMDs_per_marker, markers = markers_1, 
-                              samps = sample_ids, control_list = controls, 
-                              batch_list = batches, threshold = emd_threshold, 
-                              output_dir = output.dir, num = 20000))
+To speed up this process, subsampling can be done prior to computing EMD. num is the number of cells to subsample per marker per sample, while seed is set to make all subsampling reproducible. If you want the subsampling to be random each time you run the function, set seed = NULL.
 
-### remove re-shaped dataframe after EMD assessment is complete
+```{r Pairwise EMD per marker for each control sample across batches}
+
+# Get EMDs
+# num and seed can be set to a number
+pairwise_EMDs_per_marker <- EMD_list(df = cdf, 
+                                     samps = sample_ids, 
+                                     markers = markers_1, 
+                                     batch_list = batches, 
+                                     control_list = controls, 
+                                     num = 20000,
+                                     seed = 350)
+
+# Optionally, save EMD matrix list
+# saveRDS(pairwise_EMDs_per_marker, 
+#        file = file.path(output.dir,"pairwise_EMDs_across_all_markers_and_controls.rds"))
+
+# If you later want to read that file back in, use:
+# readRDS(file = file.path(output.dir,"pairwise_EMDs_across_all_markers_and_controls.rds"))
+
+```
+
+The code below uses heatmaps to visualize EMDs of pairs of batches for every marker and control.
+
+The default threshold is 5, but this can be changed based on your data. 
+
+```{r Pairwise EMD heatmaps}
+
+# Define EMD threshold here
+emd_threshold <- 5
+
+# Axis size, plot width, and plot height are customizable
+generate_EMD_heatmaps(emds_list = pairwise_EMDs_per_marker, 
+                      batch_list = batches, 
+                      markers = markers_1, 
+                      controls = controls, 
+                      threshold = emd_threshold, 
+                      output_dir = output.dir, 
+                      axis_size = 18, 
+                      width = 11.5, 
+                      height = 8)
+
+```
+
+Next, create boxplots of pairwise EMDs ordered by median EMDs per batch. 
+
+In the produced figures, the red horizontal line represents the user-defined threshold. The box itself is outlined in red when the batch's median EMD is greater then the threshold.
+
+```{r ordered pairwise EMD boxplots}
+
+# Plot width and plot height are customizable
+generate_EMD_boxplots(distdf = pairwise_EMDs_per_marker, 
+                      batch_list = batches, 
+                      markers = markers_1, 
+                      control_list = controls, 
+                      batch_colours = batchColours, 
+                      threshold = emd_threshold, 
+                      output_dir = output.dir,
+                      width = 11.5, 
+                      height = 8)
+
+```
+
+Finally, create a results dataframe of median EMD values and the corresponding generated flags. 
+
+```{r Dataframe of median EMD values per marker, per control, per batch and flags are generated}
+
+emdf <- data.frame(emd_med_vals(em_dists = pairwise_EMDs_per_marker, 
+                              markers = markers_1, 
+                              samps = sample_ids, 
+                              control_list = controls, 
+                              batch_list = batches, 
+                              threshold = emd_threshold, 
+                              output_dir = output.dir, 
+                              num = 20000))
+```
+
+Again, you may want to remove some objects that are loaded into R to save space before moving on to the next step.
+
+```{r Remove EMD objects}
+
 rm(cdf)
-```
-
-
-# Step 4: Summary of Results (For Parts 2 and 3)
-
-Next, CytoBatchFlagR generates a summarized heatmap of flags across all four assessment metrics (-MFI, +MFI, %pos, and EMD) for every marker, batch, and control sample, ranked from most to least flagged batch and marker. This provides users with a comprehensive summary of potential batch effects that exist on a global scale in their data.
+rm(pairwise_EMDs_per_marker)
 
 ```
-### ranked, summarized heatmap of all assessment metrics
-generate_ranked_flagged_hmap(emd_df = emdf, iqr_df = iqrdf, batch_list = batches, 
-                             controls = controls, markers = markers_1, 
-                             batch_cols = batchColours, output_dir = output.dir)
-```
 
+# Step 4: Summary of Results (for Steps 2 and 3)
+
+This step must be completed after Steps 2 and 3. It creates a heatmap that depicts the resulting flags from the IQR-based and EMD-based metrics.
+
+***
+
+The following function creates both a table and a heatmap depicting the flags.
+
+This plot is ranked by most to least flagged batches and markers across metrics. Flagged boxes appear in red, non-flagged boxes in grey, and NA values are shown in white.
+
+If your data has a large amount of markers and/or batches, you may want to split the data into multiple plots to improve readability. The markers_per_plot and batches_per_plot parameters can be used in these cases. 
+
+markers_per_plot and batches_per_plot indicate the maximum number of markers and batches to include in each plot, respectively. For example if you set markers_per_plot = 20 and the panel includes 49 markers, then 3 images will be created. Plot 1 and 2 will have 20 markers each and Plot 3 will have 9 markers. If you set them at NULL, then all markers/batches will be included in the outputted plot. 
+
+Additionally, min_batch_effect can be used to filter out batch-control combinations that contain few flags. A value of 0 means no filtering. Every flagged batch, even with very small effect sizes, will be shown. A value of 3 means all batch-controls that have less than 3 flags are removed. This can be done to focus the heatmap on batch-controls that have increased risk of batch effects. Likewise, min_marker_effect can be used to filter out markers in the same manner. A value of 5 would mean markers with less than 5 flags across the IQR-based and EMD-based metrics are filtered out. 
+
+```{r Ranked, summarized heatmap of IQR-based and EMD-based assessment metrics}
+
+# Large heatmap with all the flags
+generate_ranked_flagged_hmap(emd_df = emdf,
+                             iqr_df = iqrdf,
+                             batch_list = batches, 
+                             controls = controls, 
+                             markers = markers_1,
+                             batch_cols = batchColours, 
+                             output_dir = output.dir,
+                             markers_per_plot = NULL,
+                             batches_per_plot = NULL,
+                             min_batch_effect = 0,
+                             min_marker_effect = 0) 
+
+```
 
 # Step 5: Unsupervised Clustering-Based Assessment
 
-CytoBatchFlagR evaluates cell populations determined by unsupervised clustering of control samples across all batches and selected markers to check for technical variations that can potentially impact these clusters.
+The final assessment is a clustering-based assessment of the dataset. This can be used to check if problematic batches impact downstream cell clusters.
 
-Specifically, the [FlowSOM](https://onlinelibrary.wiley.com/doi/10.1002/cyto.a.22625) algorithm is used for clustering. 
+***
 
-```
-### generate unique clusters using FlowSOM
+First, choose the markers you want to include for clustering. That can either be done by:
+- Selecting the markers in a pop-up window, or
+- If a 'status' column was included in the marker file, then filtering by values in that column
 
-### get the phenotype/lineage markers used for clustering. Launch the app, select markers for clustering, save and close the app
-pheno_markers<-selectMarkerList(marker_tbl, column_name = "PnS")
+```{r Select markers to use for clustering, close the app to save list}
 
-### OR use this if your marker table specifies phenotypic markers
-pheno_markers<-marker_tbl[(marker_tbl$status=="phenotype"),"PnS"]
+# Select the markers used for clustering in this pop-up window
+# Click 'Done' once markers are chosen
+pheno_markers <- selectMarkerList(marker_tbl, column_name = "PnS")
 
-### subsampled dataframe used to determine unique clusters of controls
-### default num = 20000, you may change this value along with meta_cluster_num and seed
-
-meta_cluster_num<-15
-seed<-250
-filter_df<-getFlowSOM_clusters(data_f = ffdf, markers = pheno_markers, seed = seed, 
-                               meta_cluster_num = meta_cluster_num, samps = sample_ids, num = 20000, 
-                               output_dir = output.dir)
-
-### get the list of clusters determined
-cell_cluster_vector<-filter_df[,"cluster"]
-```
-<hr>
-
-The following functions will generate a barplot of cluster sizes and a heatmap of scaled median marker expressions across clusters.
+# Alternatively, use this if you want to select all 'phenotype/lineage' markers
+# pheno_markers <- as.character(marker_tbl[which(marker_tbl$status=="phenotype"),"PnS"])
 
 ```
-### generate cluster sizes plot
-#### axis size, plot width, and plot height are customizable
-clusterSizes_plot(cluster_df = filter_df, seed = seed, meta_cluster_num = meta_cluster_num, 
-                  output_dir = output.dir, width = 5, height = 4)
 
-### generate marker expression cluster heatmap
-#### axis size, plot width, and plot height are customizable
-clustering_heatmap(cluster_df = filter_df, markers = pheno_markers, cluster_colrs = clustColors, 
-                   cell_cluster_vector = cell_cluster_vector, seed = seed, 
-                   meta_cluster_num = meta_cluster_num, axis_size = 15, num_size = 8.4, 
-                   output_dir = output.dir,width = 11.5, height = 8)
+Once the markers have been selected, set some parameters. This should include the number of cells to randomly downsample to, the number of metaclusters to make in the unsupervised clustering algorithm, and thresholds 1 and 2. 
+
+The thresholds should be a numeric multiplier for the expected proportion threshold (e.g., 2 for 2x expected). The default for threshold 1 is 2 and the default for threshold 2 is 1.5.
+
+To make the cells that are subsampled reproducible, set the seed to a number. If you want the subsampling to be random each time you run the function, set seed <- NULL.
+
+```{r Select parameters for clustering assessment}
+
+# Number of cells to downsample
+num <- 50000
+
+# Number of clusters to make in FlowSOM
+meta_cluster_num <- 10
+
+# Seed for reproducability 
+seed <- 150
+
+# Set threshold 1
+# If the contribution of cells from a batch in a given cluster is
+# greater than [threshold1] times the expected proportion based on the total number of batches, these batches are flagged
+set_threshold1 <- 2.0
+
+# Set threshold 2
+# If a cluster had 1 or more batches that were flagged in part 1 (where threshold 1 was used), then part 2 is done for that cluster(s)
+# Here, a batch is flagged if its contribution is greater than [threshold2] times the expected proportion in that cluster for the given control 
+set_threshold2 <- 1.5
+
 ```
-<hr>
 
-Next, CytoBatchFlagR checks if any of the batches have an impact on the cell clusters by calculating the proportion of cells from these batches in each cluster, as well as if these problematic batches exist in all or only one control sample. 
+Next, run the FlowSOM unsupervised clustering algorithm, which will put cells into clusters based on their marker expression values. 
 
-If no batches impacting clustering are found, **DO NOT** run the `proportion_of_batches_across_control_samples ` function. 
+FlowSOM is a popular clustering algorithm made for cytometry data. Read more about it here: https://doi.org/10.1002/cyto.a.22625 
 
-Finally, a UMAP of clusters colored by batch is generated as an additional visualization to check if certain batches drive certain clusters.
+This function also uses ConsensusClusterPlus output plots to aid in determining the optimal number of clusters (k). Read more about it here: https://pubmed.ncbi.nlm.nih.gov/20427518/ 
+
+The ConsensusClusterPlus plots are saved in the folder that begins with cluster_plots. 
+
+```{r Clustering based assessment; Generate unique clusters}
+
+# Uses FlowSOM unsupervised clustering to get put each cell into a cluster based on marker expression values
+filter_df <- getFlowSOM_clusters(data_f = ffdf, 
+                                 markers = pheno_markers, 
+                                 seed = seed,
+                                 meta_cluster_num = meta_cluster_num, 
+                                 samps = sample_ids, 
+                                 num = num, 
+                                 output_dir = output.dir)
+
+# Gets the cluster for each cell from the FlowSOM clustering above
+cell_cluster_vector <- filter_df[,"cluster"]
 
 ```
-### barplots of batch proportions per cluster; list of batches > 2x expected proportion saved
-colr_batch<-batchColours[1:length(batches)]
-#### axis size, plot width, and plot height are customizable
-proportion_of_batches_per_cluster(cluster_df = filter_df, cell_cluster_vector = cell_cluster_vector, 
-                                  batch_list = batches, batch_colours = batchColours, seed = seed, 
-                                  output_dir = output.dir, width = 2000, height = 1900, 
-                                  axis_size = 12)
 
-### batches that impact clustering
-batch_props<-proportion_of_batches_per_cluster_table(cluster_df = filter_df, 
-                                                     cell_cluster_vector = cell_cluster_vector, 
-                                                     batch_list = batches, 
-                                                     seed = seed, output_dir = output.dir)
+Now a bar plot showing cluster sizes (number and percent of cells) can be created.
 
-### boxplots of proportion of batches in each cluster across all control samples
-#### axis size, plot width, and plot height are customizable
-proportion_of_batches_across_control_samples(cluster_df = filter_df, 
-                                             cell_cluster_vector = cell_cluster_vector, 
-                                             batch_props_df = batch_props, batch_list = batches, 
-                                             control_list = controls, batch_colours = batchColours, 
+The horizontal red line represents 0.5% of all analyzed cell and can be used to indicate the very small clusters that are below this line.
+
+```{r Generate bar plot of cluster sizes}
+
+# Generate cluster sizes plot
+# Axis size, plot width, and plot height are customizable
+clusterSizes_plot(cluster_df = filter_df, 
+                  seed = seed, 
+                  meta_cluster_num = meta_cluster_num,
+                  output_dir = output.dir, 
+                  width = 11.5, 
+                  height = 8)
+
+```
+
+The scaled median marker expression values for the clusters can be shown in a heatmap.
+
+```{r Generate heatmap of clusters}
+
+# Generates a heatmap of scaled median marker expression for each cluster, ordered by cluster number
+# axis_size: Numeric value specifying font size for axis labels
+# num_size: Numeric value specifying font size for numbers displayed in the heatmap cells
+# width, height: Numeric values specifying the dimensions of the output plot in inches
+clustering_heatmap(cluster_df = filter_df, 
+                   markers = pheno_markers, 
+                   cluster_colrs = clustColors, 
+                   cell_cluster_vector = cell_cluster_vector, 
+                   seed = seed, 
+                   meta_cluster_num = meta_cluster_num, 
+                   axis_size = 15, 
+                   num_size = 8.4, 
+                   output_dir = output.dir, 
+                   width = 11.5, 
+                   height = 8)
+
+```
+
+Next, a bar plot and text file is generated that depict batch proportions per cluster and indicate batches that exceed the threshold. This uses threshold 1, which was set above.
+
+In the bar plot, the batches that are above the threshold are designated with a bold, black outline. 
+
+Additionally, the batches that are above the threshold are designated in the console and in the CSV file (TRUE in the above_threshold column).
+
+```{r Bar plot of batch proportions per cluster; list of batches > 2x expected proportion saved}
+
+# Batch colors
+colr_batch <- batchColours[1:length(batches)]
+
+# Generates a bar plot of batch proportions for each cluster, outlining in bold batches that exceed a specified threshold
+# width, height: Numeric values specifying the dimensions of the output plot in inches
+# axis_size: Numeric value specifying font size for axis labels
+proportion_of_batches_per_cluster(cluster_df = filter_df, 
+                                  cell_cluster_vector = cell_cluster_vector, 
+                                  set_threshold1 = set_threshold1, 
+                                  batch_list = batches, 
+                                  batch_colours = batchColours, 
+                                  seed = seed, 
+                                  output_dir = output.dir, 
+                                  width = 11.5, 
+                                  height = 8, 
+                                  axis_size = 18)
+
+# Generates a table of batch proportions for each cluster, with a column indicating batches that exceed a specified threshold
+batch_props <- proportion_of_batches_per_cluster_table(cluster_df = filter_df,
+                                                        cell_cluster_vector = cell_cluster_vector,
+                                                        set_threshold1 = set_threshold1,
+                                                        batch_list = batches, 
+                                                        seed = seed, 
+                                                        output_dir = output.dir)
+
+```
+
+Now, the second assessment that examines batch proportions per cluster across controls is done. This uses threshold 2, designated above. Boxplots and a text file of results are generated with the code below. 
+
+In the plot, flags that signify a batch above the threshold are marked with the name of that batch next to the flagged point. In contrast, a point without a label indicates it was not flagged. Only clusters that have at least one batch above the first threshold, threshold 1, are included in the outputted plot. 
+
+Additionally, the batches that are above the threshold are designated in the console and in the CSV file (TRUE in the above_threshold column).
+
+If the code above (that used threshold 1) revealed no batches impacting clustering, skip this step and go directly to plotting the UMAP of clusters (next section).
+
+A seed can be set to ensure the jitter pattern (offset location of the points) in the plot is the same each time. If you want the jitter to be random each time you run the function, set seed = NULL.
+
+```{r Boxplots of batch proportions per cluster across controls}
+
+# Generates boxplots of batch proportions across control samples for clusters impacted by batch effects, highlighting batches that exceed a specified threshold
+# axis_size: Numeric value specifying font size for axis labels
+# width, height: Numeric values specifying the dimensions of the output plot in inches
+proportion_of_batches_across_control_samples(cluster_df = filter_df,
+                                             cell_cluster_vector = cell_cluster_vector,
+                                             batch_props_df = batch_props,
+                                             set_threshold2 = set_threshold2, 
+                                             batch_list = batches, 
+                                             control_list = controls, 
+                                             batch_colours = batchColours, 
                                              output_dir = output.dir, 
-                                             seed = seed,
-                                             axis_size = 12, width = 3800, height = 5800)
+                                             seed = seed, 
+                                             axis_size = 12, 
+                                             width = 11.5, 
+                                             height = 8)
 
-### UMAP of clusters coloured by batch
-#### axis size, plot width, and plot height are customizable
-generate_cluster_UMAP(df = filter_df, marker_list = pheno_markers, batch_list = batches, 
-                      batch_colours = batchColours, seed = seed, 
-                      output_dir = output.dir, axis_size = 15, width = 5, height = 5)
+# Generates a table of batch proportions across control samples for clusters that were over threshold 1, with a column indicating batches that exceed a specified threshold 2
+bath_controls_props <- proportion_of_batches_across_control_samples_table(cluster_df = filter_df, 
+                                                                          cell_cluster_vector = cell_cluster_vector, 
+                                                                          set_threshold2 = set_threshold2, 
+                                                                          batch_props_df = batch_props, 
+                                                                          batch_list = batches, control_list = controls, 
+                                                                          output_dir = output.dir, 
+                                                                          seed = seed)
+
+```
+
+Finally, a UMAP that colors cells by batch is made as a final visualization of the clustering assessment.
+
+Set num to the number of cells to downsample to per clusters. If a cluster has < num cells, all cells will be included. To make the cells that are subsampled reproducible, set the seed to a number. If you want the subsampling to be random each time you run the function, set seed = NULL.
+
+```{r UMAP of clusters annotated by batch colours}
+
+# Axis size, plot width, plot height, seed, and number of cells (num) are customizable
+generate_cluster_UMAP(df = filter_df, 
+                      marker_list = pheno_markers, 
+                      batch_list = batches, 
+                      batch_colours = batchColours, 
+                      seed = seed,
+                      num = 2000,
+                      output_dir = output.dir, 
+                      axis_size = 24, 
+                      width = 12, 
+                      height = 12)
+```
+
+# Step 6: Summary of Results (for Steps 2, 3, and 5)
+
+Once Steps 2, 3, and 5 are completed, all IQR-based, EMD-based, and cluster-based flags have been generated. As a result, an overall summary of flags from all assessments can be created.
+
+***
+
+The following function creates a heatmap depicting all flags. This conveys the same information from Step 4, with the addition of the clustering results.
+
+This plot is ranked by most to least flagged batches and markers across metrics. Flagged boxes appear in red, non-flagged boxes in grey, and NA values are shown in white.
+
+If your data has a large amount of markers and/or batches, you may want to split the data into multiple plots to improve readability. The markers_per_plot and batches_per_plot parameters can be used in these cases. 
+
+markers_per_plot and batches_per_plot indicate the maximum number of markers and batches to include in each plot, respectively. For example if you set markers_per_plot = 20 and the panel includes 49 markers, then 3 images will be created. Plot 1 and 2 will have 20 markers each and Plot 3 will have 9 markers. If you set them at NULL, then all markers/batches will be included in the outputted plot. 
+
+Additionally, min_batch_effect can be used to filter out batch-control combinations that contain few flags. A value of 0 means no filtering. Every flagged batch, even with very small effect sizes, will be shown. A value of 3 means all batch-controls that have less than 3 flags are removed. This can be done to focus the heatmap on batch-controls that have increased risk of batch effects. Likewise, min_marker_effect can be used to filter out markers in the same manner. A value of 5 would mean markers with less than 5 flags across the IQR-based and EMD-based metrics are filtered out. 
+
+```{r Ranked, summarized heatmap of all assessment metrics}
+
+# Large heatmap with all the flags
+generate_ranked_flagged_hmap_all(emd_df = emdf,
+                                 iqr_df = iqrdf,
+                                 cluster_df = filter_df, 
+                                 cell_cluster_vector = cell_cluster_vector,
+                                 set_threshold1 = set_threshold1,
+                                 set_threshold2 = set_threshold2,
+                                 batch_list = batches, 
+                                 controls = controls, 
+                                 markers = markers_1,
+                                 batch_cols = batchColours, 
+                                 output_dir = output.dir,
+                                 markers_per_plot = NULL,
+                                 batches_per_plot = NULL,
+                                 min_batch_effect = 0,
+                                 min_marker_effect = 0) 
+
 ```
 
 # Conclusion
 
-The outputted metrics and figures should provide you with a comprehensive assessment of your dataset. Now, you can determine the right solution to correct for these potential batch effects. It may be best to exclude potential problematic batches or markers altogether from your downstream analysis. Alternatively, you can apply a suitable batch normalization algorithm to your data.
+The outputted metrics and figures should provide you with a comprehensive assessment of your dataset. Now you can determine the right solution to correct for these potential batch effects. It may be best to exclude potential problematic batches or markers altogether from your downstream analysis. Alternatively, you can apply a suitable batch normalization algorithm to your data.
 
-If you would like to try CytoBatchFlagR on another dataset, you can also use the spectral dataset that's described in our paper. Download the data from Zenodo ([15388817](https://zenodo.org/records/15388817)).
