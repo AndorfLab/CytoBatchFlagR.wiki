@@ -2,25 +2,25 @@
 
 The Wiki guides you through the various components of CytoBatchFlagR, demonstrating its functionality. Each section includes clear explanations. Additionally, the provided code generates results and figures where relevant.
 
-There are 10 main sections in the Wiki. Click the links below to navigate:
+There are 10 main sections in the Wiki. Click the links below or to the side to navigate:
 
-* [Required Input Files](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#required-input-files)
+* [Required Input Files](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Input-Files)
 
-* [Example Data](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#prepare-example-data)
+* [Example Data](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Example-Data)
 
-* [Installing and Loading Dependencies](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#installing-and-loading-dependencies)
+* [Installing and Loading Dependencies](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Installing-and-Loading-Dependencies)
 
-* [Step 1: Pre-processing and Visual Assessment of the Data](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#step-1-pre-processing-and-visual-assessment-of-the-data)
+* [Step 1: Pre-processing and Visual Assessment of the Data](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Step-1:-Pre%E2%80%90processing-and-Visual-Assessment-of-the-Data)
 
-* [Step 2: Interquartile Range (IQR)-Based Assessment](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#step-2-interquartile-range-iqr-based-assessment)
+* [Step 2: Interquartile Range (IQR)-Based Assessment](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Step-2:-Interquartile-Range-(IQR)%E2%80%90Based-Assessment)
 
-* [Step 3: Earth Mover’s Distance (EMD)-Based Assessment](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#step-3-earth-movers-distance-emd-based-assessment)
+* [Step 3: Earth Mover’s Distance (EMD)-Based Assessment](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Step-3:-Earth-Mover%E2%80%99s-Distance-(EMD)%E2%80%90Based-Assessment)
 
-* [Step 4: Summary of Results (for Steps 2 and 3)](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#step-4-summary-of-results-for-steps-2-and-3)
+* [Step 4: Summary of Results (for Steps 2 and 3)](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Step-4:-Summary-of-Results-(for-Steps-2-and-3))
 
-* [Step 5: Unsupervised Clustering-Based Assessment](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#step-5-unsupervised-clustering-based-assessment)
+* [Step 5: Unsupervised Clustering-Based Assessment](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Step-5:-Unsupervised-Clustering%E2%80%90Based-Assessment)
 
-* [Step 6: Summary of Results (for Steps 2, 3, and 5)](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#step-6-summary-of-results-for-steps-2-3-and-5)
+* [Step 6: Summary of Results (for Steps 2, 3, and 5)](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Step-6:-Summary-of-Results-(for-Steps-2,-3,-and-5))
 
 * [Conclusion](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#conclusion)
 
