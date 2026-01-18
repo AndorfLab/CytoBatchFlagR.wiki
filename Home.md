@@ -2,7 +2,7 @@
 
 The Wiki guides you through the various components of CytoBatchFlagR, demonstrating its functionality. Each section includes clear explanations. Additionally, the provided code generates results and figures where relevant.
 
-There are 9 main sections in the Wiki. Click the links below or to the side to navigate:
+There are 10 main sections in the Wiki. Click the links below or to the side to navigate:
 
 * [Required Input Files](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Input-Files)
 
@@ -22,6 +22,7 @@ There are 9 main sections in the Wiki. Click the links below or to the side to n
 
 * [Step 6: Summary of Results (for Steps 2, 3, and 5)](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Step-6:-Summary-of-Results-(for-Steps-2,-3,-and-5))
 
+* [Usage](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Usage)
 
 When using the tool, always begin with Step 1. Once Step 1 is complete, Steps 2, 3, and 5 can be done independently. Steps 4 and 6 are summary plots that rely on the results of Steps 2, 3, and 5.
 
