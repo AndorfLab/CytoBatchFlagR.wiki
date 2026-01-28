@@ -5,7 +5,7 @@ This step walks the user through reading in their data, transforming control sam
 
 First, select the folder that contains the FCS files, FCS metadata file, and marker information file. Make sure this folder is unzipped.
 
-For more information about the format these files should be in, please go to the beginning of this Wiki: https://github.com/AndorfLab/CytoBatchFlagR/wiki/Wiki#required-input-files
+For more information about the format these files should be in, please read the [Input Files](https://github.com/AndorfLab/CytoBatchFlagR/wiki/Input-Files) page.
 
 ```{r Set directory to read files}
 
