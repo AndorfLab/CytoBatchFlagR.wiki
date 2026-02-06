@@ -1,4 +1,4 @@
-First, make sure you have downloaded the CytoBatchFlagR tool ([here](https://github.com/AndorfLab/CytoBatchFlagR#Download)).
+First, make sure you have downloaded the CytoBatchFlagR tool (see the 'Download' section in the [README](https://github.com/AndorfLab/CytoBatchFlagR#Download)).
 
 Before running this tool, please ensure that all required R packages are installed and available in your environment.
 
