@@ -128,8 +128,10 @@ write_density_plot_per_marker(marker_list = markers_1,
                               axis_size = 14, 
                               file_name = "marker_expression_densities_updated_cutoffs", 
                               ref_subsampling = "yes", 
-                              samps = sample_ids,
-                              seed = 450)
+                              samps = sample_ids, 
+                              ref_subsampling_size = 20000,
+                              seed = 450, 
+                              batches_per_plot = NULL)
 
 ```
 
