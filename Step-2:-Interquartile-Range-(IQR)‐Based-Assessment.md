@@ -106,7 +106,7 @@ You can run the function below to optionally edit and update marker thresholds. 
 # Launch interface to update your marker thresholds
 editMarkerTable(auto_cutoffs)
 
-# After downloading the file, the new cutoffs are saved and assigned as updated_auto_cutoffs.
+# After downloading the file, the new cutoffs are saved and assigned in R as updated_auto_cutoffs.
 
 ```
 
