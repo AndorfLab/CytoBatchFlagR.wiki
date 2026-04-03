@@ -22,10 +22,9 @@ auto_cutoffs <- data.frame(automated_threshold_DF(df = ffdf,
                                                   control_list = controls, 
                                                   batch_list = batches,
                                                   batch_colm = "batch", 
-                                                  subsample = "no", 
-                                                  seed = 350,
+                                                  subsample = "yes", 
+                                                  seed = 450,
                                                   num = 20000,
-                                                  dataset_type = "flow",
                                                   output_dir = output.dir))
 
 ```
@@ -93,7 +92,7 @@ write_density_plot_per_marker(marker_list = markers_1,
                               ref_subsampling = "yes", 
                               samps = sample_ids, 
                               ref_subsampling_size = 20000,
-                              seed = 350,
+                              seed = 450, 
                               batches_per_plot = NULL)
 
 ```
@@ -130,7 +129,7 @@ write_density_plot_per_marker(marker_list = markers_1,
                               file_name = "marker_expression_densities_updated_cutoffs", 
                               ref_subsampling = "yes", 
                               samps = sample_ids,
-                              seed = 350)
+                              seed = 450)
 
 ```
 
@@ -236,7 +235,7 @@ generate_IQR_metric_boxplots(iqr.plt = iqrdf,
                              output_dir = output.dir, 
                              width = 11, 
                              height = 10,
-                             seed = 350)
+                             seed = 450)
 
 # +MFI
 # Boxplots with flags
@@ -250,7 +249,7 @@ generate_IQR_metric_boxplots(iqr.plt = iqrdf,
                              output_dir = output.dir, 
                              width = 11, 
                              height = 10,
-                             seed = 350)
+                             seed = 450)
 
 # %pos
 # Boxplots with flags
@@ -264,7 +263,7 @@ generate_IQR_metric_boxplots(iqr.plt = iqrdf,
                              output_dir = output.dir, 
                              width = 11, 
                              height = 10,
-                             seed = 350)
+                             seed = 450)
 
 ```
 
@@ -294,7 +293,7 @@ generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf,
                                    height = 10,
                                    ctrl_labs = controls,
                                    y_limits = "auto",
-                                   seed = 350)
+                                   seed = 450)
 
 # +MFI
 # Boxplots with flags 
@@ -309,7 +308,7 @@ generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf,
                                    height = 10,
                                    ctrl_labs = controls,
                                    y_limits = "auto",
-                                   seed = 350)
+                                   seed = 450)
 
 # %pos
 # Boxplots with flags 
@@ -324,7 +323,7 @@ generate_fixed_IQR_metric_boxplots(iqr.plt = iqrdf,
                                    height = 10, 
                                    ctrl_labs = controls,
                                    y_limits = "auto",
-                                   seed = 350)
+                                   seed = 450)
 
 ```
 
@@ -332,7 +331,6 @@ Lastly, you may want to remove some objects that are loaded into R to save space
 
 ```{r remove objects}
 
-rm(unimodal_and_bimodal_markers)
 rm(auto_cutoffs)
 rm(updated_auto_cutoffs)
 rm(ffdf_sampled)
