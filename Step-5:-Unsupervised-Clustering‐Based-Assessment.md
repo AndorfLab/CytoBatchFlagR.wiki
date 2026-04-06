@@ -32,7 +32,7 @@ num <- 50000
 # Number of clusters to make in FlowSOM
 meta_cluster_num <- 10
 
-# Seed for reproducability 
+# Seed for reproducibility 
 seed <- 150
 
 # Set threshold 1
@@ -57,7 +57,7 @@ The ConsensusClusterPlus plots are saved in the folder that begins with cluster_
 
 ```{r Clustering based assessment; Generate unique clusters}
 
-# Uses FlowSOM unsupervised clustering to get put each cell into a cluster based on marker expression values
+# Uses FlowSOM unsupervised clustering to put each cell into a cluster based on marker expression values
 filter_df <- getFlowSOM_clusters(data_f = ffdf, 
                                  markers = pheno_markers, 
                                  seed = seed,
