@@ -5,18 +5,19 @@ The IQR-based assessment analyzes each marker in each control sample for the neg
 
 First, the tool generates automated marker thresholds for each marker in the dataset. These thresholds split the data into positive and negative groups.
 
-Make sure you set: 
-- dataset_type = "flow" for spectral or conventional flow cytometry datasets
-- dataset_type = "mass" for mass cytometry (CyTOF) datasets
-
 Depending on how large your data is, this process could take a long time to run. You may want to subsample cells by setting subsample = "yes" and specifying the number of cells by setting num. 
 
 ```{r Automated Marker Threshold Calculation}
 
-# Dataset type: use "flow" if using spectral or conventional flow data
-# Alternatively, use "mass" for CyTOF data
 # Subsample: change to "yes" if you want CytoBatchFlagR to subsample your data to calculate the marker thresholds
 # If you set subsample = "yes", the seed and number of cells per batch to downsample to (num) should also be set
+# For biomodal detection,  width_cutoff, sep_peaks, dip_cutoff, and min_peak_height_frac can be changed from the default values
+# width_cutoff: Minimum allowable peak width (set to exclude spurious narrow peaks)
+# sep_peaks: Minimum separation required between peaks
+# dip_cutoff: Minimum dip strength (valley) required between peaks 
+# min_peak_height_frac: Minimum relative peak height as a fraction of max peak
+# For unimodal thresholds, shoulder_frac can be changed
+# shoulder_frac: Fraction of peak density height used to define the shoulder
 auto_cutoffs <- data.frame(automated_threshold_DF(df = ffdf, 
                                                   markers = markers_1,
                                                   control_list = controls, 
@@ -25,11 +26,16 @@ auto_cutoffs <- data.frame(automated_threshold_DF(df = ffdf,
                                                   subsample = "yes", 
                                                   seed = 450,
                                                   num = 20000,
+                                                  width_cutoff = 0.4,
+                                                  sep_peaks = 0.5,
+                                                  dip_cutoff = 0.15,
+                                                  min_peak_height_frac = 0.008,
+                                                  shoulder_frac = 0.05,
                                                   output_dir = output.dir))
 
 ```
 
-Next, density plots and biaxial plots can be created to visualize the data and help determine if the automated marker thresholds are sufficient or if they should be overriden. 
+Next, density plots and biaxial plots can be created to visualize the data and help determine if the automated marker thresholds are sufficient or if they should be overridden. 
 
 Prior to making these plots, you may want to downsample your data because it can be time-consuming to use all cells when your dataset is large. 
 
@@ -47,7 +53,7 @@ When sampling_type = "fixed", you must have n_cells set. n_cells should be an in
 
 # Set sampling type
 # Set as "fixed", "overall_min", "batch_min", or "none" 
-sampling_type <-  "overall_min"  
+sampling_type <- "overall_min"  
 
 # This will only be used if "fixed" was chosen for sampling_type
 n_cells <- 15000
@@ -100,6 +106,8 @@ write_density_plot_per_marker(marker_list = markers_1,
 Based on your assessment of the data, you may want to edit some marker threshold values.
 
 You can run the function below to optionally edit and update marker thresholds. Make sure you close the app after downloading a file with the new, edited threshold values.
+
+When choosing a threshold, make sure there is data (cells) both to the right and left of the threshold line. Some downstream functions will not work if there are no cells in the positive or negative population. 
 
 ```{r Change automated marker cutoff values and save table, close the app after downloading file}
 
