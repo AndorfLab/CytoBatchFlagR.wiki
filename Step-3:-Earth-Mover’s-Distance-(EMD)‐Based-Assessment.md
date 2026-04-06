@@ -63,7 +63,7 @@ generate_EMD_heatmaps(emds_list = pairwise_EMDs_per_marker,
 
 Next, create boxplots of pairwise EMDs ordered by median EMDs per batch. 
 
-In the produced figures, the red horizontal line represents the user-defined threshold. The box itself is outlined in red when the batch's median EMD is greater then the threshold.
+In the produced figures, the red horizontal line represents the user-defined threshold. The box itself is outlined in red when the batch's median EMD is greater than the threshold.
 
 ```{r ordered pairwise EMD boxplots}
 
