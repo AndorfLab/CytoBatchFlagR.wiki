@@ -73,7 +73,7 @@ cell_cluster_vector <- filter_df[,"cluster"]
 
 Now a bar plot showing cluster sizes (number and percent of cells) can be created.
 
-The horizontal red line represents 0.5% of all analyzed cell and can be used to indicate the very small clusters that are below this line.
+The horizontal red line represents 0.5% of all analyzed cells and can be used to indicate the very small clusters that are below this line.
 
 ```{r Generate bar plot of cluster sizes}
 
