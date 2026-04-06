@@ -30,7 +30,7 @@ To make the cells that are subsampled reproducible, set the seed to a number. If
 num <- 50000
 
 # Number of clusters to make in FlowSOM
-meta_cluster_num <- 10
+meta_cluster_num <- 8
 
 # Seed for reproducibility 
 seed <- 150
